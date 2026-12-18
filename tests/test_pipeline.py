@@ -109,6 +109,7 @@ class TestPreprocessingAndModel(unittest.TestCase):
     def test_sonuc_dosyalari_ve_uygulama_derlenir(self):
         self.assertTrue((RESULTS_DIR / "automl_comparison_kc1.csv").exists())
         self.assertTrue((RESULTS_DIR / "clean_dedup_comparison_kc1.csv").exists())
+        self.assertTrue((RESULTS_DIR / "cross_project_results.csv").exists())
         self.assertTrue((RESULTS_DIR / "eda_summary.json").exists())
         py_compile.compile(str(ROOT_DIR / "app.py"), doraise=True)
 

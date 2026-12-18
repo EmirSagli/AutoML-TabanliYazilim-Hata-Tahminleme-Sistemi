@@ -27,6 +27,14 @@ Bu dosya, ekip üyelerinin yapay zeka asistanlarının yaptıklarını, aldığ�
 
 ## 4. Ekip Notları ve AI Güncellemeleri
 
+### 2026-12-18 (Güncelleme 3) — MetinSerinkaya27 (Çapraz Proje Genelleme Testi & GitHub Actions CI)
+- **Çapraz Proje Testi (`src/cross_project_eval.py`):** KC1'de eğitilen en iyi FLAML modeli hiç yeniden eğitilmeden (zero-shot) **NASA KC2** (522 C++ modülü) ve **NASA JM1** (10.885 C modülü) projelerinde test edildi (`results/cross_project_results.csv`, `results/figures/08_cross_project_eval.png`):
+  - **NASA KC2 (C++):** `ROC-AUC: 0.7363`, `Recall: %83.2`, `F1: 0.4672` (aynı dilde güçlü transfer).
+  - **NASA JM1 (C):** `ROC-AUC: 0.5665`, `Recall: %67.6`, `F1: 0.3311` (farklı dil/alanda domain shift gözlemlendi).
+  - Sonuçlar Streamlit (`app.py`) **AutoML Karşılaştırması** sekmesine ve `docs/PROJE_OZETI.md` raporuna eklendi.
+- **GitHub Actions CI (`.github/workflows/ci.yml`):** Her `main` push/PR işleminde 7 otomatik testi çalıştıran CI hattı eklendi.
+- **Not:** Sunum (`.pptx`) dosyası henüz oluşturulmadı; ekip kararıyla istenildiği zaman `docs/SUNUM_PLANI.md` ve `results/figures/` üzerinden hazırlanabilir.
+
 ### 2026-12-18 (Güncelleme 2) — MetinSerinkaya27 (Canlı AST Kod Analizi, Test Paketi ve Rapor/Sunum Altyapısı)
 - **Canlı Python AST Metrik Çıkarıcı & Refactoring Öneri Motoru (`src/code_metrics.py` + `app.py`):** Streamlit uygulamasına **"Canlı Kod Analizi (AST)"** sekmesi eklendi. Kullanıcı/hoca herhangi bir Python fonksiyonunu yapıştırarak veya `.py` dosyası yükleyerek 21 McCabe & Halstead metriğini otomatik çıkarabiliyor; sistem anlık AutoML hata riski, **Kalite Notu (A–F)**, **SHAP açıklaması** ve aksiyon odaklı **refactoring önerileri** üretiyor.
 - **Otomatik Testler (`tests/test_pipeline.py`):** AST metrik çıkarıcı, refactoring öneri motoru, sızıntısız medyan doldurma, kayıtlı model olasılık/SHAP doğrulaması ve `app.py` derleme kontrolü için 7 otomatik test yazıldı (`python -m unittest discover -s tests -v` — 7/7 başarılı).

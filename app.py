@@ -405,6 +405,18 @@ def main() -> None:
         if (FIGURES_DIR / "06_confusion_matrix_best.png").exists():
             st.image(str(FIGURES_DIR / "06_confusion_matrix_best.png"), width=420)
 
+        cp_path = RESULTS_DIR / "cross_project_results.csv"
+        if cp_path.exists():
+            st.divider()
+            st.markdown("#### Capraz Proje Genelleme Testi (Cross-Project Defect Prediction)")
+            st.caption(
+                "NASA KC1'de egitilen modelin hic yeniden egitilmeden (zero-shot) diger NASA yazilim "
+                "projelerindeki (JM1, CM1, KC2) hata tahminleme performansi:"
+            )
+            st.dataframe(pd.read_csv(cp_path), use_container_width=True, hide_index=True)
+            if (FIGURES_DIR / "08_cross_project_eval.png").exists():
+                st.image(str(FIGURES_DIR / "08_cross_project_eval.png"), width=760)
+
     # ================= TAB 4: EDA & XAI =================
     with tab4:
         st.subheader("Kesifsel Veri Analizi (EDA) ve Aciklanabilirlik (XAI)")

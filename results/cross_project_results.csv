@@ -1,0 +1,4 @@
+Hedef Proje,Modul Sayisi,Hatali Orani,Accuracy,Precision,Recall,F1-Score,ROC-AUC,PR-AUC
+NASA KC1 (Kaynak - Test),422,0.154,0.8555,0.374,0.7538,0.5,0.8245,0.5434
+NASA KC2 (C++ - Bilim Verisi),522,0.205,0.6111,0.3248,0.8318,0.4672,0.7363,0.3584
+NASA JM1 (C - Gercek Zamanli),10885,0.1935,0.4718,0.2193,0.6757,0.3311,0.5665,0.2391
