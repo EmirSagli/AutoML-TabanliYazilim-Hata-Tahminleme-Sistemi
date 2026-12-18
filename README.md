@@ -1,1 +1,1 @@
-# AutoML-Tabanl-Yaz-l-m-Hata-Tahminleme-Sistemi
+# AutoML-Tabanli-Yazilim-Hata-Tahminleme-Sistemi
