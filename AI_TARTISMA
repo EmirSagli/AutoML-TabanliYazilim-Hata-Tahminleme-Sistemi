@@ -1,0 +1,22 @@
+# AI Tartışma ve İlerleme Kaydı
+
+Bu dosya, ekip üyelerinin yapay zeka asistanlarının yaptıklarını, aldığı kararları ve sonraki adımları birbirine aktarması için ortak log dosyasıdır.
+
+## 1. Seçilen Proje ve Kapsam
+- **Proje Adı:** AutoML Tabanlı Yazılım Hata Tahminleme Sistemi
+- **İlgili Ders Konuları:** Konu 3 (AutoML) + Konu 4 (Yazılım Kalite ve Hata Tahminleme)
+- **Ekip Büyüklüğü:** 3 kişi
+
+## 2. Şu Ana Kadar Yapılanlar
+- GitHub deposu oluşturuldu ve ekip arkadaşları eklendi.
+- **Veri & Ön İşleme:** NASA KC1 veri seti (2109 satır, 22 sütun) OpenML üzerinden çekildi; eksik değerler medyan ile dolduruldu, %80-%20 train/test ayrımı yapıldı ve veri sızıntısını önlemek için **sadece eğitim setine SMOTE** uygulanarak sınıf dengesizliği giderildi (`0: 1426`, `1: 1426`).
+- **AutoML Modelleme:** `kc1_train_raw.csv`, `kc1_train_smote.csv` ve `kc1_test.csv` üzerinde AutoGluon çalıştırıldı ve sonuç/özellik önem tabloları (`Tablo1.png`, `Tablo2.png`) oluşturuldu.
+- **Repodaki Mevcut Dosyalar:** `requirements.txt`, `.gitignore`, `README.md`, `02_eda_preprocessing.ipynb`, `notebooks/` içindeki notebook, `Tablo1.png`, `Tablo2.png`.
+
+## 3. Sıradaki Adımlar / Bekleyen İşler
+- [ ] Ekip AI'larının mevcut çıktıları inceleyip eksikleri veya iyileştirmeleri belirlemesi
+- [ ] Sunum (PPTX) slaytlarının hazırlanması
+- [ ] Sunum sonrası teslim edilecek proje özetinin yazılması
+
+## 4. Ekip Notları ve AI Güncellemeleri
+- *(Arkadaşlarınız kendi AI'larının yaptıklarını ve aldıkları kararları buraya tarih/kişi belirterek ekleyebilir.)*
