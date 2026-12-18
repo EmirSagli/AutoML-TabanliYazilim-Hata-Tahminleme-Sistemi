@@ -26,3 +26,6 @@ jobs:
 
       - name: Birim ve entegrasyon testlerini calistir
         run: python -m unittest discover -s tests -v
+
+      - name: AutoML Quality Gate taramasi (src/)
+        run: python src/quality_gate.py src/ --max-risk 0.85

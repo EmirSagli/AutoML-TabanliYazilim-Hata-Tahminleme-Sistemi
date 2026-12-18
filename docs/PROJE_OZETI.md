@@ -26,6 +26,7 @@ Yazılım geliştirme yaşam döngüsünde hataların (defects) üretim ortamın
 - **Çapraz Proje Genelleme (Cross-Project Defect Prediction):** KC1'de eğitilen model hiç yeniden eğitilmeden (zero-shot) diğer NASA projelerinde test edilmiştir (`results/cross_project_results.csv`):
   - **NASA KC2 (522 C++ modülü — aynı dil):** `ROC-AUC: 0.7363`, `Recall: 0.8318`, `F1: 0.4672` (güçlü genelleme).
   - **NASA JM1 (10.885 C modülü — farklı dil/alan):** `ROC-AUC: 0.5665`, `Recall: 0.6757`, `F1: 0.3311` (alan kayması / domain shift etkisi).
+- **Effort-Aware (`PofB@20`) & Maliyet Duyarlı İş Değeri:** Kod satırlarının yalnızca `%20`'si incelenerek gerçek hataların **`%38.8`**'i yakalanmaktadır (`Popt: 0.685`, rastgele sıralamanın yaklaşık 2 katı). Hata kaçırma/inceleme maliyet oranı `5:1` iken modüllerin sadece `%20.6`'sını inceleyerek toplam maliyette **`%40.9`** tasarruf (`10:1` oranında **`%56.0`** tasarruf) sağlanmıştır.
 
 ## 5. Açıklanabilirlik (SHAP) Bulguları ve Sonuç
 Hem AutoGluon hem FLAML SHAP analizlerinde yazılım modüllerindeki hata riskini en çok tetikleyen metrikler **Halstead hata tahmini (`b`)**, **kod satır sayısı (`loc`, `lOCode`)**, **benzersiz/toplam operand sayıları (`uniq_Opnd`, `total_Opnd`)**, **çevrimsel karmaşıklık (`v(g)`)** ve **dallanma sayısı (`branchCount`)** olarak öne çıkmıştır. Geliştirilen Streamlit uygulaması (`app.py`), yazılım ekiplerinin doğrudan Python kodu yapıştırarak veya CSV yükleyerek yüksek riskli modülleri önceliklendirmesine olanak tanır.

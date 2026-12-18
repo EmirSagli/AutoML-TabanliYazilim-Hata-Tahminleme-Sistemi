@@ -5,13 +5,15 @@ Bu proje, yazılım mühendisliği kod metriklerinden (McCabe ve Halstead metrik
 ## Proje Yapısı
 
 ```text
-├── .github/workflows/ci.yml            # GitHub Actions otomatik test (CI) hattı
-├── app.py                              # Canlı Streamlit web uygulaması (AST Kod Analizi + Tekil + CSV + EDA + XAI)
+├── .github/workflows/ci.yml            # GitHub Actions otomatik test + AutoML Quality Gate CI hattı
+├── app.py                              # Canlı Streamlit web uygulaması (6 sekme: AST Kod Analizi, Tekil, CSV, AutoML, Efor/Maliyet, EDA/XAI)
 ├── src/
 │   ├── code_metrics.py                 # Python kaynak kodundan AST ile 21 McCabe/Halstead metriği çıkarıcı + Refactoring önerileri
 │   ├── eda_and_preprocess.py           # NASA KC1 indirme, EDA grafikleri ve sızıntısız veri bölme
 │   ├── train_and_compare.py            # FLAML AutoML, Baseline modeller, eşik optimizasyonu ve SHAP
-│   └── cross_project_eval.py           # Çapraz proje (KC1 → KC2 & JM1) sıfır-atış genelleme testi
+│   ├── cross_project_eval.py           # Çapraz proje (KC1 → KC2 & JM1) sıfır-atış genelleme testi
+│   ├── effort_and_cost_analysis.py     # Effort-Aware (PofB@20, Popt) ve Maliyet Duyarlı karar analizi
+│   └── quality_gate.py                 # CLI AutoML Kalite Kapısı (`python src/quality_gate.py src/`)
 ├── tests/
 │   └── test_pipeline.py                # Otomatik birim ve entegrasyon testleri (6 test)
 ├── docs/

@@ -20,6 +20,7 @@ import shap
 import streamlit as st
 
 from src.code_metrics import extract_kc1_metrics, generate_refactoring_advice
+from src.effort_and_cost_analysis import evaluate_cost_at_thresholds
 
 
 ROOT_DIR = Path(__file__).resolve().parent
@@ -140,11 +141,12 @@ def main() -> None:
             "Daha yuksek Recall (daha az hata kacirmak) icin esigi dusurebilirsiniz."
         )
 
-    tab0, tab1, tab2, tab3, tab4 = st.tabs([
+    tab0, tab1, tab2, tab3, tab4, tab5 = st.tabs([
         "🐍 Canli Kod Analizi (AST)",
         "🔍 Tekil Modul Analizi",
         "📂 Toplu CSV Tarama",
         "📊 AutoML Karsilastirmasi",
+        "💰 Efor & Maliyet Simulatoru",
         "🧪 EDA & XAI (SHAP)",
     ])
 
@@ -417,8 +419,67 @@ def main() -> None:
             if (FIGURES_DIR / "08_cross_project_eval.png").exists():
                 st.image(str(FIGURES_DIR / "08_cross_project_eval.png"), width=760)
 
-    # ================= TAB 4: EDA & XAI =================
+    # ================= TAB 4: EFOR & MALIYET SIMULATORU =================
     with tab4:
+        st.subheader("Effort-Aware (PofB@20) ve Maliyet Duyarli Karar Simulatoru")
+        ec_path = RESULTS_DIR / "effort_cost_summary.json"
+        if ec_path.exists():
+            with open(ec_path, encoding="utf-8") as f:
+                ec_summary = json.load(f)
+            e1, e2, e3 = st.columns(3)
+            e1.metric(
+                "PofB@20 (Risk Yogunlugu)",
+                f"%{ec_summary['pofb20_risk_density_ranking'] * 100:.1f}",
+                delta="Rastgele (%20.0)'ye gore ~2x",
+            )
+            e2.metric("Popt Skoru (Risk Yogunlugu)", f"{ec_summary['popt_risk_density_ranking']:.3f}")
+            e3.metric("PofB@20 (Olasilik Siralamasi)", f"%{ec_summary['pofb20_probability_ranking'] * 100:.1f}")
+
+        if (FIGURES_DIR / "09_effort_aware_pofb20.png").exists():
+            st.image(str(FIGURES_DIR / "09_effort_aware_pofb20.png"), width=780)
+
+        st.divider()
+        st.markdown("#### Canli Maliyet Duyarli Karar & Tasarruf Simulatoru")
+        st.write(
+            "Uretimde bir hatayi kacirma maliyeti (FN) ile bir modulu inceleme maliyetini (FP) ayarlayin; "
+            "sistem NASA KC1 test kumesinde toplam maliyeti en aza indiren karar esigini ve tasarrufu anlik hesaplar."
+        )
+        pred_path = RESULTS_DIR / "test_predictions_kc1.csv"
+        if pred_path.exists():
+            pred_df = pd.read_csv(pred_path)
+            s1, s2 = st.columns(2)
+            cost_fn = s1.slider("Hata Kacirma Maliyeti (FN - Birim)", min_value=1.0, max_value=30.0, value=10.0, step=1.0)
+            cost_fp = s2.slider("Kod Inceleme Maliyeti (FP - Birim)", min_value=1.0, max_value=10.0, value=1.0, step=0.5)
+
+            sim = evaluate_cost_at_thresholds(
+                pred_df["y_true"].values,
+                pred_df["y_prob"].values,
+                cost_fn=cost_fn,
+                cost_fp=cost_fp,
+            )
+
+            k1, k2, k3, k4 = st.columns(4)
+            k1.metric("Optimal Esik (t*)", f"{sim['optimal_threshold']:.2f}")
+            k2.metric("Yakalanan Hata (Recall)", f"%{sim['recall_at_opt'] * 100:.1f}")
+            k3.metric("Incelenen Modul Orani", f"%{sim['review_rate_at_opt'] * 100:.1f}")
+            k4.metric("Maliyet Tasarrufu", f"%{sim['savings_vs_best_naive_pct']:.1f}", delta="En iyi naif stratejiye gore")
+
+            fig_cost, ax_cost = plt.subplots(figsize=(8.5, 4.2))
+            ax_cost.plot(sim["thresholds"], sim["costs"], color="#2b6cb0", lw=2.2, label="AutoML Toplam Maliyet")
+            ax_cost.axhline(sim["cost_no_review"], color="#e53e3e", linestyle="--", lw=1.4, label=f"Hic Inceleme ({sim['cost_no_review']:.0f})")
+            ax_cost.axhline(sim["cost_review_all"], color="#dd6b20", linestyle=":", lw=1.4, label=f"Tumunu Incele ({sim['cost_review_all']:.0f})")
+            ax_cost.axvline(sim["optimal_threshold"], color="#2f855a", linestyle="--", lw=1.4, label=f"Optimal Esik ({sim['optimal_threshold']:.2f})")
+            ax_cost.scatter([sim["optimal_threshold"]], [sim["optimal_cost"]], color="#2f855a", s=60, zorder=5)
+            ax_cost.set_xlabel("Karar Esigi (Threshold)")
+            ax_cost.set_ylabel("Toplam Maliyet (Birim)")
+            ax_cost.set_title(f"Maliyet Egrisi (FN={cost_fn:.0f}, FP={cost_fp:.1f})")
+            ax_cost.legend(fontsize=8.5)
+            plt.tight_layout()
+            st.pyplot(fig_cost, use_container_width=True)
+            plt.close(fig_cost)
+
+    # ================= TAB 5: EDA & XAI =================
+    with tab5:
         st.subheader("Kesifsel Veri Analizi (EDA) ve Aciklanabilirlik (XAI)")
         eda_path = RESULTS_DIR / "eda_summary.json"
         if eda_path.exists():
