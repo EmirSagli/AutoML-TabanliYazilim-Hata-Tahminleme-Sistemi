@@ -20,11 +20,17 @@ Bu dosya, ekip üyelerinin yapay zeka asistanlarının yaptıklarını, aldığ�
 ## 3. Sıradaki Adımlar / Bekleyen İşler
 - [x] Ekip AI'larının mevcut çıktıları inceleyip eksikleri ve iyileştirmeleri belirlemesi
 - [x] İkinci AutoML aracı (FLAML) + klasik baseline karşılaştırması ve eşik optimizasyonu
-- [x] Gerçek EDA grafikleri ve canlı Streamlit uygulaması (`app.py`)
-- [ ] Sunum (PPTX) slaytlarının hazırlanması (grafikler `results/figures/` ve `Tablo1.png`/`Tablo2.png` içinde hazır)
-- [ ] Sunum sonrası teslim edilecek proje özetinin (rapor) yazılması
+- [x] Gerçek EDA grafikleri ve canlı Streamlit uygulaması (`app.py` + AST Python kod analizi)
+- [x] Otomatik test paketi (`tests/test_pipeline.py`) ve proje özeti/sunum planı taslakları (`docs/PROJE_OZETI.md`, `docs/SUNUM_PLANI.md`)
+- [ ] Sunum (PPTX) slaytlarının görselleştirilmesi (`docs/SUNUM_PLANI.md` ve `results/figures/` hazır)
+- [ ] Sunum sonrası teslim edilecek proje özetinin son kontrolü (`docs/PROJE_OZETI.md` hazır)
 
 ## 4. Ekip Notları ve AI Güncellemeleri
+
+### 2026-12-18 (Güncelleme 2) — MetinSerinkaya27 (Canlı AST Kod Analizi, Test Paketi ve Rapor/Sunum Altyapısı)
+- **Canlı Python AST Metrik Çıkarıcı & Refactoring Öneri Motoru (`src/code_metrics.py` + `app.py`):** Streamlit uygulamasına **"Canlı Kod Analizi (AST)"** sekmesi eklendi. Kullanıcı/hoca herhangi bir Python fonksiyonunu yapıştırarak veya `.py` dosyası yükleyerek 21 McCabe & Halstead metriğini otomatik çıkarabiliyor; sistem anlık AutoML hata riski, **Kalite Notu (A–F)**, **SHAP açıklaması** ve aksiyon odaklı **refactoring önerileri** üretiyor.
+- **Otomatik Testler (`tests/test_pipeline.py`):** AST metrik çıkarıcı, refactoring öneri motoru, sızıntısız medyan doldurma, kayıtlı model olasılık/SHAP doğrulaması ve `app.py` derleme kontrolü için 7 otomatik test yazıldı (`python -m unittest discover -s tests -v` — 7/7 başarılı).
+- **Sunum ve Rapor Altyapısı:** `docs/PROJE_OZETI.md` ve `docs/SUNUM_PLANI.md` oluşturuldu; 3. ekip arkadaşı doğrudan bu dosyalardan PPTX'i ve final raporunu çıkarabilir.
 
 ### 2026-12-18 — MetinSerinkaya27 (Teknik İnceleme, FLAML/Baseline Karşılaştırması, EDA ve Streamlit)
 - **Tespit Edilen Eksikler:**

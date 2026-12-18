@@ -1,0 +1,117 @@
+"""
+AutoML Yazilim Hata Tahminleme Sistemi - Otomatik Test Paketi.
+
+Calistirmak icin:
+    python -m unittest discover -s tests -v
+"""
+
+from __future__ import annotations
+
+import json
+import py_compile
+import unittest
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+import shap
+
+from src.code_metrics import extract_kc1_metrics, generate_refactoring_advice
+from src.eda_and_preprocess import TARGET_COL, impute_with_train_median
+
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+MODELS_DIR = ROOT_DIR / "models"
+RESULTS_DIR = ROOT_DIR / "results"
+
+
+class TestCodeMetricsExtractor(unittest.TestCase):
+    def test_basit_ve_karmasik_kod_ayrimi(self):
+        basit = "def topla(a, b):\n    return a + b\n"
+        karmasik = (
+            "def kontrol(liste, sinir):\n"
+            "    toplam = 0\n"
+            "    for x in liste:\n"
+            "        if x > sinir and x % 2 == 0:\n"
+            "            toplam += x\n"
+            "        elif x < 0:\n"
+            "            continue\n"
+            "        else:\n"
+            "            toplam -= 1\n"
+            "    return toplam\n"
+        )
+        m_basit = extract_kc1_metrics(basit)
+        m_karmasik = extract_kc1_metrics(karmasik)
+
+        self.assertEqual(len(m_basit), 21)
+        self.assertEqual(len(m_karmasik), 21)
+        self.assertGreater(m_karmasik["v(g)"], m_basit["v(g)"])
+        self.assertGreater(m_karmasik["loc"], m_basit["loc"])
+        self.assertGreater(m_karmasik["branchCount"], m_basit["branchCount"])
+        self.assertGreater(m_karmasik["v"], m_basit["v"])
+
+    def test_bos_kod_hata_verir(self):
+        with self.assertRaises(ValueError):
+            extract_kc1_metrics("   \n  ")
+
+    def test_sozdizimi_hatali_kod_hata_verir(self):
+        with self.assertRaises(SyntaxError):
+            extract_kc1_metrics("def bozuk(:\n    pass")
+
+    def test_refactoring_onerisi_uretir(self):
+        m = {
+            "loc": 55.0,
+            "v(g)": 14.0,
+            "branchCount": 20.0,
+            "b": 0.45,
+            "lOCode": 45.0,
+            "lOComment": 0.0,
+        }
+        grade, advice = generate_refactoring_advice(m, defect_prob=0.82, threshold=0.25)
+        self.assertTrue(grade.startswith("D"))
+        self.assertGreaterEqual(len(advice), 4)
+
+
+class TestPreprocessingAndModel(unittest.TestCase):
+    def test_sizintisiz_medyan_doldurma(self):
+        train_df = pd.DataFrame({"a": [1.0, 3.0, np.nan], TARGET_COL: [0, 1, 0]})
+        test_df = pd.DataFrame({"a": [np.nan, 100.0], TARGET_COL: [1, 0]})
+        tr_clean, te_clean = impute_with_train_median(train_df, test_df)
+
+        # Train medyani 2.0 oldugu icin testteki NaN de 2.0 ile dolmali (100.0 sizmamali)
+        self.assertEqual(tr_clean["a"].iloc[2], 2.0)
+        self.assertEqual(te_clean["a"].iloc[0], 2.0)
+
+    def test_kayitli_model_ve_shap_calisir(self):
+        model = joblib.load(MODELS_DIR / "best_flaml_model.joblib")
+        with open(MODELS_DIR / "model_metadata.json", encoding="utf-8") as f:
+            meta = json.load(f)
+
+        feature_cols = meta["feature_cols"]
+        self.assertEqual(len(feature_cols), 21)
+
+        low_row = pd.DataFrame([[meta["sample_presets"]["dusuk_risk"][c] for c in feature_cols]], columns=feature_cols)
+        high_row = pd.DataFrame([[meta["sample_presets"]["yuksek_risk"][c] for c in feature_cols]], columns=feature_cols)
+
+        p_low = float(model.predict_proba(low_row)[0, 1])
+        p_high = float(model.predict_proba(high_row)[0, 1])
+
+        self.assertGreaterEqual(p_low, 0.0)
+        self.assertLessEqual(p_high, 1.0)
+        self.assertGreater(p_high, p_low)
+
+        explainer = shap.TreeExplainer(model)
+        sv = explainer.shap_values(high_row)
+        arr = np.asarray(sv[1] if isinstance(sv, list) else sv)
+        self.assertEqual(arr.shape[1], 21)
+
+    def test_sonuc_dosyalari_ve_uygulama_derlenir(self):
+        self.assertTrue((RESULTS_DIR / "automl_comparison_kc1.csv").exists())
+        self.assertTrue((RESULTS_DIR / "clean_dedup_comparison_kc1.csv").exists())
+        self.assertTrue((RESULTS_DIR / "eda_summary.json").exists())
+        py_compile.compile(str(ROOT_DIR / "app.py"), doraise=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

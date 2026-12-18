@@ -19,6 +19,8 @@ import pandas as pd
 import shap
 import streamlit as st
 
+from src.code_metrics import extract_kc1_metrics, generate_refactoring_advice
+
 
 ROOT_DIR = Path(__file__).resolve().parent
 MODELS_DIR = ROOT_DIR / "models"
@@ -138,12 +140,125 @@ def main() -> None:
             "Daha yuksek Recall (daha az hata kacirmak) icin esigi dusurebilirsiniz."
         )
 
-    tab1, tab2, tab3, tab4 = st.tabs([
+    tab0, tab1, tab2, tab3, tab4 = st.tabs([
+        "🐍 Canli Kod Analizi (AST)",
         "🔍 Tekil Modul Analizi",
         "📂 Toplu CSV Tarama",
         "📊 AutoML Karsilastirmasi",
         "🧪 EDA & XAI (SHAP)",
     ])
+
+    # ================= TAB 0: CANLI PYTHON KOD ANALIZI =================
+    with tab0:
+        st.subheader("Python Kaynak Kodundan Otomatik Metrik Cikarimi ve Hata Riski Tahmini")
+        st.write(
+            "Herhangi bir Python fonksiyonunu asagiya yapistirin; sistem AST ve tokenize analiziyle "
+            "21 McCabe & Halstead metrigini otomatik cikarip AutoML modeli + SHAP ile risk analizi yapar."
+        )
+
+        simple_code = '''def ortalama_hesapla(sayilar):
+    """Liste ortalamasini guvenli sekilde dondurur."""
+    if not sayilar:
+        return 0.0
+    return sum(sayilar) / len(sayilar)
+'''
+        complex_code = '''def siparis_risk_hesapla(siparisler, musteri, kuponlar, stok_haritasi, kur_tablosu):
+    toplam = 0.0
+    hata_sayaci = 0
+    for s in siparisler:
+        if not s or "kalemler" not in s:
+            hata_sayaci += 1
+            continue
+        for k in s["kalemler"]:
+            kod = k.get("kod")
+            adet = k.get("adet", 0)
+            fiyat = k.get("fiyat", 0.0)
+            para = k.get("para_birimi", "TRY")
+            if kod not in stok_haritasi or stok_haritasi[kod] < adet:
+                if musteri.get("vip") and adet < 10:
+                    fiyat = fiyat * 1.15
+                elif s.get("oncelik", 0) > 2:
+                    hata_sayaci += 1
+                    continue
+                else:
+                    return -1, hata_sayaci + 1
+            kur = kur_tablosu.get(para, 1.0)
+            ara = adet * fiyat * kur
+            if s.get("kupon") in kuponlar:
+                oran = kuponlar[s["kupon"]]
+                if oran > 0.5 and not musteri.get("kurumsal"):
+                    oran = 0.25
+                ara = ara * (1.0 - oran)
+            if ara > 10000 and musteri.get("risk_skoru", 0) > 70:
+                if not s.get("onayli"):
+                    hata_sayaci += 2
+                    continue
+            toplam += ara
+    if hata_sayaci > 3 and toplam > 5000:
+        return toplam * 1.2, hata_sayaci
+    return toplam, hata_sayaci
+'''
+
+        if "code_input" not in st.session_state:
+            st.session_state["code_input"] = complex_code
+
+        b1, b2, b3 = st.columns([1, 1, 1.5])
+        if b1.button("🟢 Basit Fonksiyon Yukle", use_container_width=True):
+            st.session_state["code_input"] = simple_code
+            st.rerun()
+        if b2.button("🔴 Karmasik Fonksiyon Yukle", use_container_width=True):
+            st.session_state["code_input"] = complex_code
+            st.rerun()
+        uploaded_py = b3.file_uploader("Veya .py dosyasi yukle", type=["py"], label_visibility="collapsed")
+        if uploaded_py is not None:
+            st.session_state["code_input"] = uploaded_py.read().decode("utf-8", errors="ignore")
+
+        code_text = st.text_area(
+            "Python Kodu",
+            value=st.session_state["code_input"],
+            height=240,
+            key="code_area",
+        )
+
+        if code_text.strip():
+            try:
+                extracted = extract_kc1_metrics(code_text)
+                code_row = pd.DataFrame([[extracted[c] for c in feature_cols]], columns=feature_cols)
+                code_prob = float(model.predict_proba(code_row)[0, 1])
+
+                m1, m2, m3, m4 = st.columns(4)
+                m1.metric("LOC (Satir)", int(extracted["loc"]))
+                m2.metric("Cevrimsel Karmasiklik v(g)", int(extracted["v(g)"]))
+                m3.metric("Dallanma (branchCount)", int(extracted["branchCount"]))
+                m4.metric("Halstead Hata (b)", f"{extracted['b']:.3f}")
+
+                c_left, c_right = st.columns([1, 1.5])
+                with c_left:
+                    grade, advice_list = generate_refactoring_advice(extracted, code_prob, threshold)
+                    st.metric("Tahmini Hata Riski", f"%{code_prob * 100:.1f}", delta=f"Kalite Notu: {grade}", delta_color="off")
+                    st.progress(min(max(code_prob, 0.0), 1.0))
+                    if code_prob >= threshold:
+                        st.error(f"⚠️ **RISKLI KOD YAPISI** (Esik: %{threshold * 100:.0f})")
+                    else:
+                        st.success(f"✅ **DUSUK RISKLI KOD YAPISI** (Esik: %{threshold * 100:.0f})")
+
+                    st.markdown("**🛠️ Otomatik Refactoring Onerileri**")
+                    for item in advice_list:
+                        st.markdown(f"- {item}")
+
+                with c_right:
+                    explainer = load_explainer(model)
+                    shap_vec = compute_single_shap(explainer, code_row)
+                    fig = render_single_shap_bar(feature_cols, shap_vec)
+                    st.pyplot(fig, use_container_width=True)
+                    plt.close(fig)
+
+                with st.expander("Cikarilan 21 Yazilim Metrigini Goruntule"):
+                    st.dataframe(code_row.T.rename(columns={0: "Deger"}), use_container_width=True)
+            except SyntaxError as syn_err:
+                st.error(f"Python sozdizimi hatasi (satir {syn_err.lineno}): {syn_err.msg}")
+            except Exception as exc:
+                st.error(f"Kod analiz edilemedi: {exc}")
 
     # ================= TAB 1: TEKIL MODUL ANALIZI =================
     with tab1:

@@ -5,10 +5,16 @@ Bu proje, yazılım mühendisliği kod metriklerinden (McCabe ve Halstead metrik
 ## Proje Yapısı
 
 ```text
-├── app.py                              # Canlı Streamlit web uygulaması (Tekil + CSV + EDA + XAI)
+├── app.py                              # Canlı Streamlit web uygulaması (AST Kod Analizi + Tekil + CSV + EDA + XAI)
 ├── src/
+│   ├── code_metrics.py                 # Python kaynak kodundan AST ile 21 McCabe/Halstead metriği çıkarıcı
 │   ├── eda_and_preprocess.py           # NASA KC1 indirme, EDA grafikleri ve sızıntısız veri bölme
 │   └── train_and_compare.py            # FLAML AutoML, Baseline modeller, eşik optimizasyonu ve SHAP
+├── tests/
+│   └── test_pipeline.py                # Otomatik birim ve entegrasyon testleri (6 test)
+├── docs/
+│   ├── PROJE_OZETI.md                  # Teslime hazır akademik proje özeti
+│   └── SUNUM_PLANI.md                  # 11 slaytlık PPTX sunum planı
 ├── models/
 │   ├── best_flaml_model.joblib         # Streamlit için kaydedilmiş en iyi FLAML modeli
 │   └── model_metadata.json             # Optimal eşik, metrikler ve örnek modül ön ayarları

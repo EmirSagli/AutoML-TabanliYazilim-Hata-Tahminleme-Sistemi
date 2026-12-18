@@ -1,0 +1,28 @@
+# Proje Özeti: AutoML Tabanlı Yazılım Hata Tahminleme Sistemi
+
+## 1. Amaç ve Problem Tanımı
+Yazılım geliştirme yaşam döngüsünde hataların (defects) üretim ortamına geçmeden önce tespit edilmesi, test maliyetlerini ciddi ölçüde azaltır. Ancak yazılım hata veri setleri iki temel zorluk barındırır: (1) **sınıf dengesizliği** (hatalı modüllerin azınlıkta olması) ve (2) **doğru model/hiperparametre seçiminin** manuel olarak zaman alıcı olması. Bu projede, **Konu 3 (AutoML)** ve **Konu 4 (Yazılım Kalite ve Hata Tahminleme)** birleştirilerek, statik kod metriklerinden hatalı yazılım modüllerini otomatik ve açıklanabilir biçimde tahmin eden uçtan uca bir sistem geliştirilmiştir.
+
+## 2. Veri Seti ve Keşifsel Veri Analizi (NASA KC1)
+- **Veri Seti:** OpenML üzerinden alınan **NASA KC1** veri seti (`2109` modül, `21` McCabe & Halstead yazılım metriği, `0` eksik değer).
+- **Sınıf Dağılımı:** `1783` hatasız (`%84.5`), `326` hatalı (`%15.5`).
+- **Veri Kalitesi Bulgusu (Tekrarlanan Satırlar):** Yapılan EDA sonucunda ham veri setinde **897 birebir tekrarlanan satır** (`%42.5`) tespit edilmiştir. Tekrarlar temizlendiğinde (`1212` benzersiz modül) hatalı modül oranı `%26.0`'a çıkmaktadır. Bu bulgu, literatürdeki NASA MDP veri seti eleştirileriyle (Shepperd vd., 2013) örtüşmektedir.
+
+## 3. Yöntem
+1. **Veri Sızıntısız Ön İşleme:** Eğitim (%80) ve test (%20) kümeleri stratified olarak ayrılmıştır. Eksik değer doldurma ve **SMOTE** yalnızca eğitim kümesine uygulanmıştır.
+2. **İki Farklı AutoML Çerçevesi + Klasik Baselinelar:**
+   - **AutoGluon Tabular** (Colab ortamında `Raw` ve `SMOTE` verisiyle).
+   - **Microsoft FLAML AutoML** (H2O AutoML yeni sürümlerde lisans hatası verdiği için açık kaynaklı alternatif olarak seçilmiştir; model ve hiperparametre seçimi gerçek dağılımlı `val_raw` doğrulama kümesi üzerinde yapılarak SMOTE kaynaklı validation sızıntısı önlenmiştir).
+   - **Klasik Baselinelar:** `LogisticRegression`, `RandomForest`, `XGBoost`, `LightGBM`.
+3. **Doğrulama Kümesinde Eşik Optimizasyonu:** Varsayılan `0.50` karar eşiği yerine yalnızca doğrulama kümesinde F1-Score'u maksimize eden eşik (`0.216`) seçilmiş ve test kümesine sabit uygulanmıştır.
+4. **Açıklanabilir Yapay Zeka (XAI) ve Canlı Uygulama:** Model kararları **SHAP** (`KernelExplainer` ve `TreeExplainer`) ile yorumlanmış; ayrıca Python kaynak kodunu doğrudan **AST (Soyut Sözdizimi Ağacı)** ile analiz edip 21 metriği otomatik çıkaran **Streamlit** web uygulaması (`app.py`) geliştirilmiştir.
+
+## 4. Deneysel Sonuçlar (Standart Test Kümesi)
+- **En Yüksek F1-Score:** `0.5481` — **FLAML AutoML (SMOTE)** (`Recall: 0.5692`, `Precision: 0.5286`, `ROC-AUC: 0.8245`).
+- **En Yüksek Recall & PR-AUC:** `Recall: 0.7385` (`%73.9` hatalı modül yakalama), `PR-AUC: 0.5742`, `F1: 0.5424` — **FLAML AutoML (Raw + Doğrulama Eşik Optimizasyonu, eşik=0.216)**.
+- **En Yüksek ROC-AUC:** `0.8321` — **AutoGluon (SMOTE)** (`F1: 0.5036`, `Recall: 0.5385`).
+- **Klasik Modellerle Kıyaslama:** AutoML çerçeveleri (AutoGluon ve FLAML), varsayılan klasik modellere (`LogisticRegression F1: 0.3182`, `XGBoost Raw F1: 0.4330`, `RandomForest Raw F1: 0.4554`) göre hem ayrım gücünde hem de azınlık sınıf yakalama dengesinde belirgin üstünlük sağlamıştır.
+- **Tekrarsız (Deduplicated) Deney:** 897 tekrarlanan satır temizlendiğinde test ROC-AUC `0.6177` seviyesine inmiştir; bu durum tekrarlı satırların eğitim ve test arasına sızarak başarıyı iyimserleştirebildiğini göstermektedir.
+
+## 5. Açıklanabilirlik (SHAP) Bulguları ve Sonuç
+Hem AutoGluon hem FLAML SHAP analizlerinde yazılım modüllerindeki hata riskini en çok tetikleyen metrikler **Halstead hata tahmini (`b`)**, **kod satır sayısı (`loc`, `lOCode`)**, **benzersiz/toplam operand sayıları (`uniq_Opnd`, `total_Opnd`)**, **çevrimsel karmaşıklık (`v(g)`)** ve **dallanma sayısı (`branchCount`)** olarak öne çıkmıştır. Geliştirilen Streamlit uygulaması (`app.py`), yazılım ekiplerinin doğrudan Python kodu yapıştırarak veya CSV yükleyerek yüksek riskli modülleri önceliklendirmesine olanak tanır.
