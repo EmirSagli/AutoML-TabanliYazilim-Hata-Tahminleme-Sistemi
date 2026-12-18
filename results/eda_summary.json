@@ -1,0 +1,21 @@
+{
+  "raw_rows": 2109,
+  "num_features": 21,
+  "missing_values": 0,
+  "exact_duplicate_rows": 897,
+  "feature_duplicate_rows": 917,
+  "dedup_rows": 1212,
+  "raw_class_0": 1783,
+  "raw_class_1": 326,
+  "raw_defect_rate": 0.1546,
+  "dedup_class_0": 897,
+  "dedup_class_1": 315,
+  "dedup_defect_rate": 0.2599,
+  "top_5_target_correlations": {
+    "d": 0.3875,
+    "uniq_Opnd": 0.3867,
+    "uniq_Op": 0.3856,
+    "total_Opnd": 0.3625,
+    "n": 0.3551
+  }
+}

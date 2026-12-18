@@ -1,0 +1,325 @@
+"""
+AutoML Tabanli Yazilim Hata Tahminleme Sistemi - Streamlit Web Uygulamasi.
+
+Calistirmak icin:
+    streamlit run app.py
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import joblib
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import shap
+import streamlit as st
+
+
+ROOT_DIR = Path(__file__).resolve().parent
+MODELS_DIR = ROOT_DIR / "models"
+RESULTS_DIR = ROOT_DIR / "results"
+FIGURES_DIR = RESULTS_DIR / "figures"
+
+METRIC_DESCRIPTIONS = {
+    "loc": "Toplam Kod Satiri (LOC)",
+    "v(g)": "McCabe Cevrimsel Karmasiklik v(g)",
+    "ev(g)": "McCabe Temel Karmasiklik ev(g)",
+    "iv(g)": "McCabe Tasarim Karmasikligi iv(g)",
+    "n": "Halstead Toplam Operator + Operand (n)",
+    "v": "Halstead Hacim (V)",
+    "l": "Halstead Program Uzunlugu (L)",
+    "d": "Halstead Zorluk (D)",
+    "i": "Halstead Zeka / Icerik (I)",
+    "e": "Halstead Efor (E)",
+    "b": "Halstead Tahmini Hata Sayisi (B)",
+    "t": "Halstead Zaman Tahmini (T)",
+    "lOCode": "Yalnizca Kod Satirlari (lOCode)",
+    "lOComment": "Yorum Satirlari (lOComment)",
+    "lOBlank": "Bos Satirlar (lOBlank)",
+    "locCodeAndComment": "Kod + Yorum Satirlari",
+    "uniq_Op": "Benzersiz Operator Sayisi",
+    "uniq_Opnd": "Benzersiz Operand Sayisi",
+    "total_Op": "Toplam Operator Sayisi",
+    "total_Opnd": "Toplam Operand Sayisi",
+    "branchCount": "Akis Grafi Dallanma Sayisi",
+}
+
+PRIMARY_METRICS = ["loc", "v(g)", "b", "branchCount", "uniq_Opnd", "total_Opnd", "i", "d", "lOCode", "lOComment"]
+
+
+@st.cache_resource
+def load_model_and_metadata():
+    model_path = MODELS_DIR / "best_flaml_model.joblib"
+    meta_path = MODELS_DIR / "model_metadata.json"
+    if not model_path.exists() or not meta_path.exists():
+        return None, None
+    model = joblib.load(model_path)
+    with open(meta_path, encoding="utf-8") as f:
+        meta = json.load(f)
+    return model, meta
+
+
+@st.cache_resource
+def load_explainer(_model):
+    return shap.TreeExplainer(_model)
+
+
+def compute_single_shap(explainer, row_df: pd.DataFrame) -> np.ndarray:
+    shap_vals = explainer.shap_values(row_df)
+    if isinstance(shap_vals, list):
+        return np.asarray(shap_vals[1])[0]
+    arr = np.asarray(shap_vals)
+    if arr.ndim == 3:
+        return arr[0, :, 1]
+    return arr[0]
+
+
+def render_single_shap_bar(feature_names: list[str], shap_vec: np.ndarray):
+    s = pd.Series(shap_vec, index=feature_names)
+    top_idx = s.abs().sort_values(ascending=False).head(10).index
+    top_s = s.loc[top_idx].sort_values()
+
+    fig, ax = plt.subplots(figsize=(8, 4.2))
+    colors = ["#e53e3e" if v > 0 else "#2b6cb0" for v in top_s.values]
+    ax.barh(top_s.index, top_s.values, color=colors)
+    ax.axvline(0, color="#4a5568", linewidth=1)
+    ax.set_title("Bu Modul Icin En Etkili 10 Metrik (SHAP Katkisi)", fontsize=11, fontweight="bold")
+    ax.set_xlabel("SHAP Degeri (+ Hata Riskini Artirir | - Riski Azaltir)")
+    plt.tight_layout()
+    return fig
+
+
+def main() -> None:
+    st.set_page_config(
+        page_title="AutoML Yazilim Hata Tahminleme Sistemi",
+        page_icon="🛡️",
+        layout="wide",
+    )
+
+    st.title("🛡️ AutoML Tabanli Yazilim Hata Tahminleme Sistemi")
+    st.caption(
+        "NASA KC1 yazilim metrikleri uzerinde AutoML (AutoGluon & FLAML), sinif dengesizligi (SMOTE + Esik Optimizasyonu) "
+        "ve aciklanabilir yapay zeka (SHAP) destekli hata risk analiz platformu."
+    )
+
+    model, meta = load_model_and_metadata()
+    if model is None or meta is None:
+        st.error(
+            "Egitilmis model bulunamadi (`models/best_flaml_model.joblib`). "
+            "Lutfen once `python src/eda_and_preprocess.py` ve `python src/train_and_compare.py` betiklerini calistirin."
+        )
+        return
+
+    feature_cols: list[str] = meta["feature_cols"]
+    default_thr: float = float(meta["optimal_threshold"])
+
+    with st.sidebar:
+        st.header("Model Ozeti")
+        st.metric("Aktif Model", f"FLAML ({meta['best_estimator']})")
+        st.metric("Test ROC-AUC", f"{meta['test_roc_auc']:.4f}")
+        st.metric("Test F1-Score", f"{meta['test_f1']:.4f}")
+        st.metric("Test Recall", f"{meta['test_recall']:.4f}")
+        st.divider()
+        threshold = st.slider(
+            "Karar Esigi (Threshold)",
+            min_value=0.05,
+            max_value=0.95,
+            value=round(default_thr, 2),
+            step=0.01,
+            help="Varsayilan deger, dogrulama kumesinde F1 skorunu maksimize eden esiktir.",
+        )
+        st.info(
+            f"Onerilen dogrulama esigi: **{default_thr:.3f}**\n\n"
+            "Daha yuksek Recall (daha az hata kacirmak) icin esigi dusurebilirsiniz."
+        )
+
+    tab1, tab2, tab3, tab4 = st.tabs([
+        "🔍 Tekil Modul Analizi",
+        "📂 Toplu CSV Tarama",
+        "📊 AutoML Karsilastirmasi",
+        "🧪 EDA & XAI (SHAP)",
+    ])
+
+    # ================= TAB 1: TEKIL MODUL ANALIZI =================
+    with tab1:
+        st.subheader("Tekil Yazilim Modulu Hata Riski Tahmini")
+        presets = meta.get("sample_presets", {})
+
+        if "input_values" not in st.session_state:
+            st.session_state["input_values"] = dict(presets.get("orta_risk", {c: 0.0 for c in feature_cols}))
+
+        col_p1, col_p2, col_p3, _ = st.columns([1, 1, 1, 2])
+        if col_p1.button("🟢 Dusuk Riskli Ornek Yukle", use_container_width=True):
+            st.session_state["input_values"] = dict(presets["dusuk_risk"])
+            st.rerun()
+        if col_p2.button("🟡 Orta Riskli Ornek Yukle", use_container_width=True):
+            st.session_state["input_values"] = dict(presets["orta_risk"])
+            st.rerun()
+        if col_p3.button("🔴 Yuksek Riskli Ornek Yukle", use_container_width=True):
+            st.session_state["input_values"] = dict(presets["yuksek_risk"])
+            st.rerun()
+
+        st.markdown("**Temel Yazilim Metrikleri**")
+        user_inputs: dict[str, float] = {}
+        cols_main = st.columns(5)
+        for idx, col_name in enumerate(PRIMARY_METRICS):
+            if col_name in feature_cols:
+                val = float(st.session_state["input_values"].get(col_name, 0.0))
+                user_inputs[col_name] = cols_main[idx % 5].number_input(
+                    label=col_name,
+                    value=val,
+                    min_value=0.0,
+                    step=1.0 if col_name not in ("b", "d", "i", "l") else 0.05,
+                    help=METRIC_DESCRIPTIONS.get(col_name, col_name),
+                    key=f"num_{col_name}",
+                )
+
+        other_metrics = [c for c in feature_cols if c not in PRIMARY_METRICS]
+        with st.expander("Diger Halstead & McCabe Metrikleri (Gelismis)", expanded=False):
+            cols_ext = st.columns(4)
+            for idx, col_name in enumerate(other_metrics):
+                val = float(st.session_state["input_values"].get(col_name, 0.0))
+                user_inputs[col_name] = cols_ext[idx % 4].number_input(
+                    label=col_name,
+                    value=val,
+                    min_value=0.0,
+                    step=0.1,
+                    help=METRIC_DESCRIPTIONS.get(col_name, col_name),
+                    key=f"num_{col_name}",
+                )
+
+        row_df = pd.DataFrame([[user_inputs[c] for c in feature_cols]], columns=feature_cols)
+        prob = float(model.predict_proba(row_df)[0, 1])
+        is_defective = prob >= threshold
+
+        st.divider()
+        res_c1, res_c2 = st.columns([1, 1.5])
+        with res_c1:
+            st.metric("Tahmini Hata Olasiligi", f"%{prob * 100:.1f}")
+            st.progress(min(max(prob, 0.0), 1.0))
+            if is_defective:
+                st.error(f"⚠️ **YUKSEK RISKLI MODUL (Hatali Tahmin)** — Esik: %{threshold * 100:.0f}")
+                st.write("Oneri: Bu modul icin kod gozden gecirme (code review) ve birim test onceligi artirilmalidir.")
+            else:
+                st.success(f"✅ **DUSUK RISKLI MODUL (Hatasiz Tahmin)** — Esik: %{threshold * 100:.0f}")
+                st.write("Oneri: Standart test sureci yeterlidir.")
+
+        with res_c2:
+            try:
+                explainer = load_explainer(model)
+                shap_vec = compute_single_shap(explainer, row_df)
+                fig = render_single_shap_bar(feature_cols, shap_vec)
+                st.pyplot(fig, use_container_width=True)
+                plt.close(fig)
+            except Exception as exc:
+                st.warning(f"SHAP grafigi hesaplanamadi: {exc}")
+
+    # ================= TAB 2: TOPLU CSV TARAMA =================
+    with tab2:
+        st.subheader("Toplu Yazilim Modulu Risk Taramasi (CSV)")
+        st.write("NASA KC1 metrik sutunlarina sahip bir CSV yukleyerek tum modulleri risk sirasina gore tarayabilirsiniz.")
+
+        sample_df = pd.DataFrame([
+            presets["dusuk_risk"],
+            presets["orta_risk"],
+            presets["yuksek_risk"],
+        ])
+        st.download_button(
+            label="📥 Ornek CSV Sablonu Indir (3 Modul)",
+            data=sample_df.to_csv(index=False).encode("utf-8"),
+            file_name="kc1_ornek_moduller.csv",
+            mime="text/csv",
+        )
+
+        uploaded = st.file_uploader("CSV dosyasi yukleyin", type=["csv"])
+        if uploaded is not None:
+            batch_df = pd.read_csv(uploaded)
+            missing_cols = [c for c in feature_cols if c not in batch_df.columns]
+            if missing_cols:
+                st.error(f"Eksik sutunlar tespit edildi: {', '.join(missing_cols)}")
+            else:
+                X_batch = batch_df[feature_cols].fillna(0)
+                probs = model.predict_proba(X_batch)[:, 1]
+                out_df = batch_df.copy()
+                out_df["Hata_Olasiligi"] = np.round(probs, 4)
+                out_df["Tahmin"] = np.where(probs >= threshold, "Hatali (Riskli)", "Hatasiz")
+                out_df = out_df.sort_values("Hata_Olasiligi", ascending=False)
+
+                k1, k2, k3 = st.columns(3)
+                k1.metric("Toplam Modul", len(out_df))
+                risky_n = int((probs >= threshold).sum())
+                k2.metric("Riskli Modul Sayisi", risky_n)
+                k3.metric("Risk Orani", f"%{(risky_n / max(len(out_df), 1)) * 100:.1f}")
+
+                st.dataframe(out_df, use_container_width=True, height=360)
+                st.download_button(
+                    label="📥 Tahmin Sonuclarini Indir (CSV)",
+                    data=out_df.to_csv(index=False).encode("utf-8"),
+                    file_name="hata_tahmin_sonuclari.csv",
+                    mime="text/csv",
+                )
+
+    # ================= TAB 3: AUTOML KARSILASTIRMASI =================
+    with tab3:
+        st.subheader("AutoML (AutoGluon & FLAML) ve Klasik Modeller Karsilastirmasi")
+        comp_path = RESULTS_DIR / "automl_comparison_kc1.csv"
+        if comp_path.exists():
+            comp_df = pd.read_csv(comp_path)
+            st.dataframe(comp_df, use_container_width=True, hide_index=True)
+
+        c1, c2 = st.columns(2)
+        if (FIGURES_DIR / "04_model_comparison.png").exists():
+            c1.image(str(FIGURES_DIR / "04_model_comparison.png"), caption="Model ROC-AUC ve F1-Score Karsilastirmasi")
+        if (FIGURES_DIR / "05_roc_pr_curves.png").exists():
+            c2.image(str(FIGURES_DIR / "05_roc_pr_curves.png"), caption="ROC ve Precision-Recall Egrileri")
+
+        clean_path = RESULTS_DIR / "clean_dedup_comparison_kc1.csv"
+        if clean_path.exists():
+            st.markdown("#### Tekrarsiz (Deduplicated) & Sizintisiz Dogrulama Deneyi")
+            st.caption(
+                "NASA KC1 veri setindeki tekrarlanan (duplicate) satirlar temizlendiginde ve dogrulama yalnizca "
+                "gercek veri (val_raw) uzerinde yapildiginda elde edilen gercekci genelleme skorlari:"
+            )
+            st.dataframe(pd.read_csv(clean_path), use_container_width=True, hide_index=True)
+
+        if (FIGURES_DIR / "06_confusion_matrix_best.png").exists():
+            st.image(str(FIGURES_DIR / "06_confusion_matrix_best.png"), width=420)
+
+    # ================= TAB 4: EDA & XAI =================
+    with tab4:
+        st.subheader("Kesifsel Veri Analizi (EDA) ve Aciklanabilirlik (XAI)")
+        eda_path = RESULTS_DIR / "eda_summary.json"
+        if eda_path.exists():
+            with open(eda_path, encoding="utf-8") as f:
+                eda = json.load(f)
+            e1, e2, e3, e4 = st.columns(4)
+            e1.metric("Ham Modul Sayisi", eda["raw_rows"])
+            e2.metric("Tekrarlanan Satir", eda["exact_duplicate_rows"])
+            e3.metric("Hatali Orani (Ham)", f"%{eda['raw_defect_rate'] * 100:.1f}")
+            e4.metric("Ozellik Sayisi", eda["num_features"])
+
+        g1, g2 = st.columns(2)
+        if (FIGURES_DIR / "01_class_distribution.png").exists():
+            g1.image(str(FIGURES_DIR / "01_class_distribution.png"), caption="Sinif Dengesizligi ve SMOTE")
+        if (FIGURES_DIR / "03_top_metrics_boxplot.png").exists():
+            g2.image(str(FIGURES_DIR / "03_top_metrics_boxplot.png"), caption="Temel Metrik Dagilimlari")
+
+        if (FIGURES_DIR / "02_correlation_heatmap.png").exists():
+            st.image(str(FIGURES_DIR / "02_correlation_heatmap.png"), caption="Korelasyon Isi Haritasi", width=720)
+
+        st.divider()
+        st.markdown("#### Global SHAP & Ozellik Onemi Grafikleri")
+        x1, x2 = st.columns(2)
+        if (FIGURES_DIR / "07_shap_summary_flaml.png").exists():
+            x1.image(str(FIGURES_DIR / "07_shap_summary_flaml.png"), caption="FLAML (TreeExplainer) SHAP Ozeti")
+        if (ROOT_DIR / "Tablo2.png").exists():
+            x2.image(str(ROOT_DIR / "Tablo2.png"), caption="AutoGluon (Colab - KernelExplainer) SHAP Ozeti")
+
+
+if __name__ == "__main__":
+    main()

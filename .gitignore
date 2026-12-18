@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Yerel ham/islenmis veri dosyalari (OpenML'den otomatik indirilir)
+data/
+

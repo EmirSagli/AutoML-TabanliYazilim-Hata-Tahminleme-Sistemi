@@ -1,0 +1,15 @@
+Model,Egitim Verisi,Esik,Accuracy,Precision,Recall,F1-Score,ROC-AUC,PR-AUC,Not
+AutoGluon (Colab),Raw,0.5,0.872,0.7037,0.2923,0.413,0.8263,,Colab 02_eda_preprocessing.ipynb ciktisi
+AutoGluon (Colab),SMOTE,0.5,0.8365,0.473,0.5385,0.5036,0.8321,,Colab 02_eda_preprocessing.ipynb ciktisi
+FLAML AutoML,Raw,0.5,0.8815,0.7027,0.4,0.5098,0.8255,0.5742,"best=extra_tree, val_auc=0.8533"
+FLAML AutoML (Esik Opt.),Raw,0.216,0.8081,0.4286,0.7385,0.5424,0.8255,0.5742,"best=extra_tree, val_f1_thr=0.216"
+FLAML AutoML,SMOTE,0.5,0.8555,0.5286,0.5692,0.5481,0.8245,0.5434,"best=extra_tree, val_auc=0.8557"
+FLAML AutoML (Esik Opt.),SMOTE,0.262,0.7678,0.374,0.7538,0.5,0.8245,0.5434,"best=extra_tree, val_f1_thr=0.262"
+LogisticRegression,Raw,0.5,0.8578,0.6087,0.2154,0.3182,0.7883,0.4941,
+LogisticRegression,SMOTE,0.5,0.7488,0.336,0.6462,0.4421,0.788,0.4389,
+RandomForest,Raw,0.5,0.8697,0.6389,0.3538,0.4554,0.8251,0.528,
+RandomForest,SMOTE,0.5,0.8436,0.493,0.5385,0.5147,0.8254,0.5248,
+XGBoost,Raw,0.5,0.8697,0.6562,0.3231,0.433,0.8078,0.5078,
+XGBoost,SMOTE,0.5,0.8626,0.5614,0.4923,0.5246,0.8041,0.5055,
+LightGBM,Raw,0.5,0.8791,0.6944,0.3846,0.495,0.8085,0.5638,
+LightGBM,SMOTE,0.5,0.8602,0.5577,0.4462,0.4957,0.7962,0.5103,

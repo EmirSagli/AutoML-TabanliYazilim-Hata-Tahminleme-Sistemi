@@ -4,7 +4,12 @@ scikit-learn
 imbalanced-learn
 matplotlib
 seaborn
-autogluon.tabular
-h2o
+flaml[automl]
+xgboost
+lightgbm
 shap
 streamlit
+joblib
+# Not: autogluon.tabular Google Colab deneylerinde kullanilmistir (yerelde istege bagli).
+# h2o yeni surumlerinde lisans hatasi (H2O LICENSE ERROR) verdigi icin FLAML ile degistirilmistir.
+# autogluon.tabular

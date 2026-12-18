@@ -1,0 +1,3 @@
+Model,Egitim Verisi,Esik,Accuracy,Precision,Recall,F1-Score,ROC-AUC,PR-AUC,Not
+FLAML AutoML,Clean-Raw,0.301,0.6667,0.3902,0.5079,0.4414,0.6177,0.3945,"best=lgbm, val_auc=0.7337"
+FLAML AutoML,Clean-SMOTE,0.388,0.6049,0.3226,0.4762,0.3846,0.5937,0.3319,"best=xgboost, val_auc=0.7206"

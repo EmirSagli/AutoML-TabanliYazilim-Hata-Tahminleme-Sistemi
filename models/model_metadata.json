@@ -1,0 +1,232 @@
+{
+  "selected_dataset": "SMOTE",
+  "best_estimator": "extra_tree",
+  "optimal_threshold": 0.2615,
+  "val_roc_auc": 0.8557,
+  "test_roc_auc": 0.8245,
+  "test_f1": 0.5,
+  "test_recall": 0.7538,
+  "test_precision": 0.374,
+  "feature_cols": [
+    "loc",
+    "v(g)",
+    "ev(g)",
+    "iv(g)",
+    "n",
+    "v",
+    "l",
+    "d",
+    "i",
+    "e",
+    "b",
+    "t",
+    "lOCode",
+    "lOComment",
+    "lOBlank",
+    "locCodeAndComment",
+    "uniq_Op",
+    "uniq_Opnd",
+    "total_Op",
+    "total_Opnd",
+    "branchCount"
+  ],
+  "feature_stats": {
+    "loc": {
+      "min": 1.0,
+      "max": 150.0,
+      "median": 9.0,
+      "q95": 76.94999999999999
+    },
+    "v(g)": {
+      "min": 1.0,
+      "max": 27.0,
+      "median": 1.0,
+      "q95": 10.899999999999977
+    },
+    "ev(g)": {
+      "min": 1.0,
+      "max": 22.0,
+      "median": 1.0,
+      "q95": 5.0
+    },
+    "iv(g)": {
+      "min": 1.0,
+      "max": 25.0,
+      "median": 1.0,
+      "q95": 7.949999999999989
+    },
+    "n": {
+      "min": 0.0,
+      "max": 438.0,
+      "median": 13.0,
+      "q95": 222.69999999999993
+    },
+    "v": {
+      "min": 0.0,
+      "max": 2799.84,
+      "median": 42.2,
+      "q95": 1243.9619999999998
+    },
+    "l": {
+      "min": 0.0,
+      "max": 2.0,
+      "median": 0.2,
+      "q95": 0.67
+    },
+    "d": {
+      "min": 0.0,
+      "max": 46.67,
+      "median": 3.0,
+      "q95": 24.689499999999985
+    },
+    "i": {
+      "min": 0.0,
+      "max": 107.09,
+      "median": 12.68,
+      "q95": 60.448
+    },
+    "e": {
+      "min": 0.0,
+      "max": 130658.97,
+      "median": 137.24,
+      "q95": 30054.159999999978
+    },
+    "b": {
+      "min": 0.0,
+      "max": 0.93,
+      "median": 0.01,
+      "q95": 0.41899999999999976
+    },
+    "t": {
+      "min": 0.0,
+      "max": 7258.83,
+      "median": 7.625,
+      "q95": 1669.6709999999987
+    },
+    "lOCode": {
+      "min": 0.0,
+      "max": 114.0,
+      "median": 4.5,
+      "q95": 58.94999999999999
+    },
+    "lOComment": {
+      "min": 0.0,
+      "max": 26.0,
+      "median": 0.0,
+      "q95": 5.0
+    },
+    "lOBlank": {
+      "min": 0.0,
+      "max": 24.0,
+      "median": 0.0,
+      "q95": 9.0
+    },
+    "locCodeAndComment": {
+      "min": 0.0,
+      "max": 8.0,
+      "median": 0.0,
+      "q95": 1.0
+    },
+    "uniq_Op": {
+      "min": 0.0,
+      "max": 30.0,
+      "median": 6.0,
+      "q95": 18.0
+    },
+    "uniq_Opnd": {
+      "min": 0.0,
+      "max": 59.0,
+      "median": 4.0,
+      "q95": 32.94999999999999
+    },
+    "total_Op": {
+      "min": 0.0,
+      "max": 270.0,
+      "median": 8.5,
+      "q95": 134.69999999999993
+    },
+    "total_Opnd": {
+      "min": 0.0,
+      "max": 168.0,
+      "median": 5.0,
+      "q95": 80.84999999999997
+    },
+    "branchCount": {
+      "min": 1.0,
+      "max": 53.0,
+      "median": 1.0,
+      "q95": 20.799999999999955
+    }
+  },
+  "sample_presets": {
+    "dusuk_risk": {
+      "loc": 10.0,
+      "v(g)": 1.0,
+      "ev(g)": 1.0,
+      "iv(g)": 1.0,
+      "n": 16.0,
+      "v": 55.35,
+      "l": 0.28,
+      "d": 3.6,
+      "i": 15.38,
+      "e": 199.26,
+      "b": 0.02,
+      "t": 11.07,
+      "lOCode": 6.0,
+      "lOComment": 0.0,
+      "lOBlank": 0.0,
+      "locCodeAndComment": 1.0,
+      "uniq_Op": 6.0,
+      "uniq_Opnd": 5.0,
+      "total_Op": 10.0,
+      "total_Opnd": 6.0,
+      "branchCount": 1.0
+    },
+    "orta_risk": {
+      "loc": 8.0,
+      "v(g)": 1.0,
+      "ev(g)": 1.0,
+      "iv(g)": 1.0,
+      "n": 20.0,
+      "v": 76.15,
+      "l": 0.21,
+      "d": 4.67,
+      "i": 16.32,
+      "e": 355.35,
+      "b": 0.03,
+      "t": 19.74,
+      "lOCode": 6.0,
+      "lOComment": 0.0,
+      "lOBlank": 0.0,
+      "locCodeAndComment": 0.0,
+      "uniq_Op": 8.0,
+      "uniq_Opnd": 6.0,
+      "total_Op": 13.0,
+      "total_Opnd": 7.0,
+      "branchCount": 1.0
+    },
+    "yuksek_risk": {
+      "loc": 84.0,
+      "v(g)": 11.0,
+      "ev(g)": 1.0,
+      "iv(g)": 11.0,
+      "n": 254.0,
+      "v": 1500.35,
+      "l": 0.03,
+      "d": 28.95,
+      "i": 51.83,
+      "e": 43431.19,
+      "b": 0.5,
+      "t": 2412.84,
+      "lOCode": 65.0,
+      "lOComment": 4.0,
+      "lOBlank": 13.0,
+      "locCodeAndComment": 0.0,
+      "uniq_Op": 22.0,
+      "uniq_Opnd": 38.0,
+      "total_Op": 154.0,
+      "total_Opnd": 100.0,
+      "branchCount": 21.0
+    }
+  }
+}

@@ -10,13 +10,34 @@ Bu dosya, ekip üyelerinin yapay zeka asistanlarının yaptıklarını, aldığ�
 ## 2. Şu Ana Kadar Yapılanlar
 - GitHub deposu oluşturuldu ve ekip arkadaşları eklendi.
 - **Veri & Ön İşleme:** NASA KC1 veri seti (2109 satır, 22 sütun) OpenML üzerinden çekildi; eksik değerler medyan ile dolduruldu, %80-%20 train/test ayrımı yapıldı ve veri sızıntısını önlemek için **sadece eğitim setine SMOTE** uygulanarak sınıf dengesizliği giderildi (`0: 1426`, `1: 1426`).
-- **AutoML Modelleme:** `kc1_train_raw.csv`, `kc1_train_smote.csv` ve `kc1_test.csv` üzerinde AutoGluon çalıştırıldı ve sonuç/özellik önem tabloları (`Tablo1.png`, `Tablo2.png`) oluşturuldu.
-- **Repodaki Mevcut Dosyalar:** `requirements.txt`, `.gitignore`, `README.md`, `02_eda_preprocessing.ipynb`, `notebooks/` içindeki notebook, `Tablo1.png`, `Tablo2.png`.
+- **AutoML Modelleme (Colab):** `kc1_train_raw.csv`, `kc1_train_smote.csv` ve `kc1_test.csv` üzerinde AutoGluon çalıştırıldı ve özellik önem/SHAP grafikleri (`Tablo1.png`, `Tablo2.png`) oluşturuldu.
+- **Teknik İnceleme, FLAML + Baseline Karşılaştırması, EDA ve Streamlit Uygulaması (`MetinSerinkaya27`):**
+  - Colab çıktısındaki **H2O LICENSE ERROR** sorunu giderilerek açık kaynaklı **Microsoft FLAML AutoML** ve 4 klasik baseline (`LogisticRegression`, `RandomForest`, `XGBoost`, `LightGBM`) eklendi.
+  - AutoGluon'da SMOTE'lu eğitim verisi içinden validation ayrılması kaynaklı aşırı öğrenme (`score_val=0.974` vs `score_test=0.832`) tespit edildi; FLAML deneyinde SMOTE yalnızca eğitim alt kümesine uygulanıp doğrulama ve F1 eşik optimizasyonu gerçek `val_raw` kümesinde yapıldı (`val_auc=0.8557` vs `test_auc=0.8245`).
+  - Eksik olan **EDA** grafikleri (`results/figures/01_class_distribution.png`, `02_correlation_heatmap.png`, `03_top_metrics_boxplot.png`) üretildi ve ham KC1'de **897 birebir tekrarlanan satır** (%42.5) olduğu saptanarak tekrarsız (deduplicated) doğrulama deneyi de (`results/clean_dedup_comparison_kc1.csv`) raporlandı.
+  - Canlı **Streamlit uygulaması** (`app.py`) geliştirildi (Tekil modül risk tahmini + anlık SHAP açıklaması, toplu CSV tarama, AutoML karşılaştırma ekranı, EDA & XAI sekmesi).
 
 ## 3. Sıradaki Adımlar / Bekleyen İşler
-- [ ] Ekip AI'larının mevcut çıktıları inceleyip eksikleri veya iyileştirmeleri belirlemesi
-- [ ] Sunum (PPTX) slaytlarının hazırlanması
-- [ ] Sunum sonrası teslim edilecek proje özetinin yazılması
+- [x] Ekip AI'larının mevcut çıktıları inceleyip eksikleri ve iyileştirmeleri belirlemesi
+- [x] İkinci AutoML aracı (FLAML) + klasik baseline karşılaştırması ve eşik optimizasyonu
+- [x] Gerçek EDA grafikleri ve canlı Streamlit uygulaması (`app.py`)
+- [ ] Sunum (PPTX) slaytlarının hazırlanması (grafikler `results/figures/` ve `Tablo1.png`/`Tablo2.png` içinde hazır)
+- [ ] Sunum sonrası teslim edilecek proje özetinin (rapor) yazılması
 
 ## 4. Ekip Notları ve AI Güncellemeleri
-- *(Arkadaşlarınız kendi AI'larının yaptıklarını ve aldıkları kararları buraya tarih/kişi belirterek ekleyebilir.)*
+
+### 2026-12-18 — MetinSerinkaya27 (Teknik İnceleme, FLAML/Baseline Karşılaştırması, EDA ve Streamlit)
+- **Tespit Edilen Eksikler:**
+  1. `02_eda_preprocessing.ipynb` içinde H2O AutoML `H2O LICENSE ERROR` nedeniyle hiç çalışmamıştı; karşılaştırma tablosunda yalnızca AutoGluon kalmıştı.
+  2. AutoGluon (SMOTE) kendi validation split'ini sentetik veriden ayırdığı için `score_val=0.9743` ile `score_test=0.8321` arasında 0.14 puanlık yapay şişme oluşmuştu.
+  3. `requirements.txt` içinde `streamlit` olmasına rağmen henüz uygulama arayüzü yoktu; EDA grafikleri ve `results/*.csv` çıktıları repoda bulunmuyordu.
+  4. NASA KC1 veri setinde **897 birebir tekrarlanan satır** (`exact_duplicate_rows`) tespit edildi.
+- **Yapılan Geliştirmeler ve Sonuçlar:**
+  - `src/eda_and_preprocess.py`: OpenML'den KC1 indirme, sızıntısız (train medyanı ile) ön işleme, hem standart (%80/%20) hem tekrarsız (deduplicated) split üretimi ve 3 EDA grafiği (`results/figures/01..03`).
+  - `src/train_and_compare.py`: Emir'in Colab AutoGluon sonuçlarını (`ROC-AUC: 0.8321`, `F1: 0.5036`), **FLAML AutoML** (`Raw`, `SMOTE` + `val_raw` eşik optimizasyonu) ve 4 klasik baseline (`LogisticRegression`, `RandomForest`, `XGBoost`, `LightGBM`) ile aynı test kümesinde kıyasladı (`results/automl_comparison_kc1.csv`).
+    - **Öne Çıkan Skorlar:** En yüksek **F1-Score: `0.5481`** (FLAML SMOTE), en yüksek **Recall: `%73.85`** ve **PR-AUC: `0.5742`** (FLAML Raw + doğrulama eşiği `0.216`), en yüksek **ROC-AUC: `0.8321`** (AutoGluon Colab SMOTE).
+    - **Tekrarsız (Deduplicated) Deney:** 897 tekrar temizlendiğinde test ROC-AUC `~0.618` olarak ölçüldü (`results/clean_dedup_comparison_kc1.csv`). Bu bulgu sunumda NASA MDP veri kalitesi tartışması olarak güçlü bir akademik katkı sağlar.
+  - `app.py` + `models/best_flaml_model.joblib`: Canlı sunum demosu için 4 sekmeli Streamlit arayüzü eklendi (`streamlit run app.py`).
+  - `README.md`, `requirements.txt` ve `.gitignore` güncellendi (Emir'in mevcut notebook'larına ve `Tablo1.png`/`Tablo2.png` dosyalarına dokunulmadı).
+- **3. Ekip Arkadaşı İçin Önerilen Sıradaki Adım:**
+  - `results/automl_comparison_kc1.csv`, `results/clean_dedup_comparison_kc1.csv` ve `results/figures/` altındaki tüm görseller kullanılarak **PPTX sunumu** ve **proje özet raporu** hazırlanabilir. İstenirse sunumda canlı demo olarak `streamlit run app.py` çalıştırılabilir.
