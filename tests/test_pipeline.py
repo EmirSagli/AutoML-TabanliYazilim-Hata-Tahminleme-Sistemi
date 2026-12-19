@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 import shap
 
+from src.calibration_analysis import compute_ece
 from src.code_metrics import extract_kc1_metrics, generate_refactoring_advice
 from src.eda_and_preprocess import TARGET_COL, impute_with_train_median
 from src.effort_and_cost_analysis import compute_popt, evaluate_cost_at_thresholds
@@ -113,6 +114,8 @@ class TestPreprocessingAndModel(unittest.TestCase):
         self.assertTrue((RESULTS_DIR / "clean_dedup_comparison_kc1.csv").exists())
         self.assertTrue((RESULTS_DIR / "cross_project_results.csv").exists())
         self.assertTrue((RESULTS_DIR / "effort_cost_summary.json").exists())
+        self.assertTrue((RESULTS_DIR / "calibration_comparison_kc1.csv").exists())
+        self.assertTrue((RESULTS_DIR / "calibration_summary.json").exists())
         self.assertTrue((RESULTS_DIR / "test_predictions_kc1.csv").exists())
         self.assertTrue((RESULTS_DIR / "eda_summary.json").exists())
         py_compile.compile(str(ROOT_DIR / "app.py"), doraise=True)
@@ -134,6 +137,16 @@ class TestPreprocessingAndModel(unittest.TestCase):
         report_df = scan_target(ROOT_DIR / "src" / "code_metrics.py", max_risk=0.70)
         self.assertGreaterEqual(len(report_df), 4)
         self.assertIn("Hata_Riski", report_df.columns)
+
+    def test_olasilik_kalibrasyonu_sonuclari(self):
+        ece_perfect = compute_ece(np.array([0, 0, 1, 1]), np.array([0.0, 0.0, 1.0, 1.0]))
+        self.assertAlmostEqual(ece_perfect, 0.0, places=6)
+
+        cal_df = pd.read_csv(RESULTS_DIR / "calibration_comparison_kc1.csv")
+        self.assertEqual(len(cal_df), 3)
+        self.assertIn("Brier Score", cal_df.columns)
+        self.assertIn("ECE (8-bin)", cal_df.columns)
+        self.assertTrue((cal_df["Brier Score"] < 0.30).all())
 
 
 if __name__ == "__main__":

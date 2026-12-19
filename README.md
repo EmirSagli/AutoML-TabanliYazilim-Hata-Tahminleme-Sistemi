@@ -13,6 +13,7 @@ Bu proje, yazılım mühendisliği kod metriklerinden (McCabe ve Halstead metrik
 │   ├── train_and_compare.py            # FLAML AutoML, Baseline modeller, eşik optimizasyonu ve SHAP
 │   ├── cross_project_eval.py           # Çapraz proje (KC1 → KC2 & JM1) sıfır-atış genelleme testi
 │   ├── effort_and_cost_analysis.py     # Effort-Aware (PofB@20, Popt) ve Maliyet Duyarlı karar analizi
+│   ├── calibration_analysis.py         # Olasılık kalibrasyonu (Reliability Curve, Brier Score, ECE)
 │   └── quality_gate.py                 # CLI AutoML Kalite Kapısı (`python src/quality_gate.py src/`)
 ├── tests/
 │   └── test_pipeline.py                # Otomatik birim ve entegrasyon testleri (6 test)

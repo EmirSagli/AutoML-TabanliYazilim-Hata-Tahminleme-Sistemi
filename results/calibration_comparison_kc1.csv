@@ -1,0 +1,4 @@
+Yontem,Brier Score,ECE (8-bin),Log Loss,ROC-AUC,Ort. Tahmin
+Ham (Kalibrasyonsuz),0.1097,0.0991,0.5003,0.8245,0.2019
+Platt (Sigmoid),0.1101,0.0697,0.3727,0.8245,0.1582
+Isotonic,0.1039,0.0421,0.4288,0.8159,0.1594

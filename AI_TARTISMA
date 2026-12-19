@@ -27,6 +27,14 @@ Bu dosya, ekip üyelerinin yapay zeka asistanlarının yaptıklarını, aldığ�
 
 ## 4. Ekip Notları ve AI Güncellemeleri
 
+### 2026-12-19 (Güncelleme 5) — MetinSerinkaya27 (Olasılık Kalibrasyonu & Uçtan Uca Çalışma Doğrulaması)
+- **Olasılık Kalibrasyonu (`src/calibration_analysis.py`):** `val_raw` üzerinde (veri sızıntısı olmadan) **Platt (Sigmoid)** ve **Isotonic** kalibrasyonları uygulandı (`results/calibration_comparison_kc1.csv`, `results/calibration_summary.json`, `results/figures/11_calibration_curve.png`):
+  - **Ham (Kalibrasyonsuz):** `Brier=0.1097`, `ECE=0.0991`, `LogLoss=0.5003`, `ROC-AUC=0.8245`, `Ort. Tahmin=0.2019` (gerçek oran `0.1540`).
+  - **Platt (Sigmoid):** `Brier=0.1101`, `ECE=0.0697`, `LogLoss=0.3727`, `ROC-AUC=0.8245`, `Ort. Tahmin=0.1582`.
+  - **Isotonic:** `Brier=0.1039` (**%5.3 iyileşme**), `ECE=0.0421`, `LogLoss=0.4288`, `ROC-AUC=0.8159`, `Ort. Tahmin=0.1594`.
+- **Streamlit Arayüzü (`app.py`):** 5. sekme (*Efor & Maliyet Simülatörü*) altına kalibrasyon metrikleri, karşılaştırma tablosu ve güvenilirlik eğrisi eklendi.
+- **Test & Çalışma Doğrulaması:** `tests/test_pipeline.py` **10/10** başarılı; Streamlit uygulaması canlı `AppTest` / sunucu testiyle hatasız açılıp doğrulandı.
+
 ### 2026-12-18 (Güncelleme 4) — MetinSerinkaya27 (Effort-Aware PofB@20, Maliyet Simülatörü ve CLI Quality Gate)
 - **Effort-Aware Analiz (`src/effort_and_cost_analysis.py`):** Literatürdeki efor duyarlı değerlendirme eklendi (`results/effort_cost_summary.json`, `results/figures/09_effort_aware_pofb20.png`). Risk yoğunluğu (`prob / LOC`) sıralamasıyla toplam kod satırlarının yalnızca **%20'sini** inceleyerek hataların **%38.8'i** yakalanıyor (`Popt = 0.6851`, rastgele %20'nin yaklaşık 2 katı).
 - **Maliyet Duyarlı Karar & Canlı Simülatör (`app.py` 5. Sekme + `results/figures/10_cost_sensitive_savings.png`):** FN:FP maliyet oranına göre en düşük maliyetli eşiği ve tasarrufu anlık hesaplayan interaktif simülatör eklendi (ör. 5:1 oranında `%40.9`, 10:1 oranında `%56.0` maliyet tasarrufu).

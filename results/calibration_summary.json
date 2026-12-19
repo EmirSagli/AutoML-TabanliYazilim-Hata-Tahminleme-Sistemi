@@ -1,0 +1,33 @@
+{
+  "true_test_defect_rate": 0.154,
+  "best_method": "Isotonic",
+  "raw_brier_score": 0.1097,
+  "best_brier_score": 0.1039,
+  "brier_improvement_pct": 5.29,
+  "results": [
+    {
+      "Yontem": "Ham (Kalibrasyonsuz)",
+      "Brier Score": 0.1097,
+      "ECE (8-bin)": 0.0991,
+      "Log Loss": 0.5003,
+      "ROC-AUC": 0.8245,
+      "Ort. Tahmin": 0.2019
+    },
+    {
+      "Yontem": "Platt (Sigmoid)",
+      "Brier Score": 0.1101,
+      "ECE (8-bin)": 0.0697,
+      "Log Loss": 0.3727,
+      "ROC-AUC": 0.8245,
+      "Ort. Tahmin": 0.1582
+    },
+    {
+      "Yontem": "Isotonic",
+      "Brier Score": 0.1039,
+      "ECE (8-bin)": 0.0421,
+      "Log Loss": 0.4288,
+      "ROC-AUC": 0.8159,
+      "Ort. Tahmin": 0.1594
+    }
+  ]
+}

@@ -478,6 +478,26 @@ def main() -> None:
             st.pyplot(fig_cost, use_container_width=True)
             plt.close(fig_cost)
 
+        cal_path = RESULTS_DIR / "calibration_comparison_kc1.csv"
+        if cal_path.exists():
+            st.divider()
+            st.markdown("#### Model Olasilik Kalibrasyonu (Reliability Curve & Brier Score)")
+            st.caption(
+                "Tahmin edilen olasiliklarin gercek hata oranlariyla uyumunu olcer "
+                "(Platt/Sigmoid ve Isotonic kalibrasyon yalnizca gercek dagilimli val_raw uzerinde egitilmistir)."
+            )
+            cal_sum_path = RESULTS_DIR / "calibration_summary.json"
+            if cal_sum_path.exists():
+                with open(cal_sum_path, encoding="utf-8") as f:
+                    cal_sum = json.load(f)
+                c1, c2, c3 = st.columns(3)
+                c1.metric("En Iyi Yontem", cal_sum["best_method"])
+                c2.metric("En Iyi Brier Score", f"{cal_sum['best_brier_score']:.4f}", delta=f"Ham: {cal_sum['raw_brier_score']:.4f}", delta_color="off")
+                c3.metric("Brier Iyilesmesi", f"%{cal_sum['brier_improvement_pct']:.1f}")
+            st.dataframe(pd.read_csv(cal_path), use_container_width=True, hide_index=True)
+            if (FIGURES_DIR / "11_calibration_curve.png").exists():
+                st.image(str(FIGURES_DIR / "11_calibration_curve.png"), width=820)
+
     # ================= TAB 5: EDA & XAI =================
     with tab5:
         st.subheader("Kesifsel Veri Analizi (EDA) ve Aciklanabilirlik (XAI)")
