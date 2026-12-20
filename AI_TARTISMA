@@ -22,10 +22,36 @@ Bu dosya, ekip üyelerinin yapay zeka asistanlarının yaptıklarını, aldığ�
 - [x] İkinci AutoML aracı (FLAML) + klasik baseline karşılaştırması ve eşik optimizasyonu
 - [x] Gerçek EDA grafikleri ve canlı Streamlit uygulaması (`app.py` + AST Python kod analizi)
 - [x] Otomatik test paketi (`tests/test_pipeline.py`) ve proje özeti/sunum planı taslakları (`docs/PROJE_OZETI.md`, `docs/SUNUM_PLANI.md`)
+- [x] **Özgün katkı:** Kendi Python hata veri setimiz (16 proje, 18.655 fonksiyon) + Kod vs Süreç metrikleri deneyleri (`src/mine_python_dataset.py`, `src/train_python_defects.py`)
+- [ ] `app.py` canlı AST sekmesi ve `quality_gate.py`'nin KC1 modeli yerine Python modeline (`models/python_flaml_model.joblib`) geçirilmesi
+- [ ] Rakam tutarsızlığının giderilmesi: `model_metadata.json` (eşik `0.2615`, F1 `0.50`) ile README/PROJE_OZETI (eşik `0.216`, F1 `0.5424`) farklı
+- [ ] **Makale** (henüz başlanmadı): ana katkı Python veri seti + Kod vs Süreç + KC1→Python alan kayması
 - [ ] Sunum (PPTX) slaytlarının görselleştirilmesi (`docs/SUNUM_PLANI.md` ve `results/figures/` hazır)
 - [ ] Sunum sonrası teslim edilecek proje özetinin son kontrolü (`docs/PROJE_OZETI.md` hazır)
 
 ## 4. Ekip Notları ve AI Güncellemeleri
+
+### 2026-12-20 (Güncelleme 6) — MustafaGurhan20 (Özgün Katkı: Kendi Python Hata Veri Setimiz + Kod vs Süreç Metrikleri)
+- **Neden:** Hoca özgün ve uğraştırıcı bir proje istiyor; NASA KC1 + AutoML + SHAP literatürde çok yaygın. Ayrıca canlı AST sekmesi Python kodunu, C/C++ (KC1) ile eğitilmiş modelle puanlıyordu.
+- **Veri seti (`src/mine_python_dataset.py` → `datasets/python_defects.csv`):** 16 gerçek Python projesi (requests, flask, click, jinja, werkzeug, httpx, black, rich, pytest, pip, scrapy, aiohttp, tornado, marshmallow, attrs, sqlalchemy).
+  - 2021-01-01 snapshot'ındaki tüm kaynak fonksiyonlar (test/doküman/vendored hariç), KC1 ile aynı 21 metrik (`code_metrics.py`).
+  - Etiket: sonraki 4 yılda bug-fix commit'i alan fonksiyon = hatalı (SZZ benzeri). Typo/doküman/typing/CI commit'leri ve 10'dan fazla fonksiyona dokunan toplu commit'ler elendi.
+  - Süreç metrikleri (snapshot öncesi 2 yıl, sızıntısız): `prior_changes`, `prior_fixes`, `prior_authors`, `file_prior_changes`.
+  - Sonuç: `18.655` fonksiyon, `1.244` hatalı (`%6.7`); `%22.3` birebir tekrarlı metrik satırı (78 grupta çelişkili etiket). Snapshot commit SHA'ları `datasets/python_defects_summary.json` içinde → tekrar üretilebilir.
+- **Deneyler (`src/train_python_defects.py` → `results/python/`, `results/figures/12-14`):**
+  - **KC1 modeli → Python (sıfır atış):** ROC-AUC `0.673`, PR-AUC `0.131`; fonksiyonların `%67.5`'ini hatalı işaretliyor (gerçek `%6.7`). Yani mevcut AST sekmesi pratikte her fonksiyona alarm veriyor.
+  - **Karma bölme (%80/%20):** FLAML Kod `0.744` ROC / `0.202` PR-AUC; Kod+Süreç `0.761` / `0.263` (PR-AUC'de `%30` artış); Sadece LOC `0.728` / `0.173`.
+  - **Projeler arası LOPO (16 proje):** FLAML Kod `0.739`, Süreç `0.643`, Kod+Süreç `0.730`, Sadece LOC `0.746` ROC-AUC. Wilcoxon: Kod vs LOC `p=0.63` (fark yok), Kod+Süreç vs Süreç `p<0.001`.
+  - **SHAP (Kod+Süreç):** `file_prior_changes`, `uniq_Opnd`, `i`, `uniq_Op`, `prior_changes` en etkili ilk 5.
+- **Makale için ana mesaj:** (1) C/C++ NASA verisiyle eğitilen model Python'a aktarılamıyor; (2) Python'da 21 statik metrik büyük ölçüde boyut (LOC) bilgisi taşıyor; (3) süreç metrikleri proje içinde katkı sağlıyor ama mutlak değerleri projenin aktivitesine bağlı olduğu için projeler arasında genellenmiyor.
+- **Küçük düzeltmeler:**
+  - `requirements.txt`: `scikit-learn==1.10.0` sabitlendi. Kayıtlı `.joblib` modeller 1.10 ile üretilmiş; 1.9.1 kurulunca 2 test hata veriyordu.
+  - `src/quality_gate.py`: sınıf metotları girintili olduğu için `ast.parse` hata verip **sessizce atlanıyordu**; `textwrap.dedent` eklendi.
+  - Testler: 10 → **15** (bug-fix sınıflandırma, dosya filtresi, fonksiyon eşleme, Python veri seti/modeli, metot atlama). Hepsi geçiyor.
+- **Ekibe öneriler / tartışılacaklar:**
+  1. `app.py` AST sekmesi ve quality gate Python modeline geçsin mi? (Yapıştırılan kodun commit geçmişi olmadığı için orada yalnızca 21 kod metrikli model kullanılabilir; model hazır: `models/python_flaml_model.joblib`, eşik `0.1665`.)
+  2. Sonraki deney adayları: (a) proje içi zaman tabanlı değerlendirme (eğitim 2019 snapshot → test 2021 snapshot), (b) süreç metriklerinin proje içi normalize edilmesi, (c) aynı fonksiyonlarda LLM ile AutoML karşılaştırması.
+  3. Makale iskeleti bu bulgular üzerine kurulsun; NASA KC1 sonuçları "temel çalışma / replikasyon" bölümü olarak kalsın.
 
 ### 2026-12-19 (Güncelleme 5) — MetinSerinkaya27 (Olasılık Kalibrasyonu & Uçtan Uca Çalışma Doğrulaması)
 - **Olasılık Kalibrasyonu (`src/calibration_analysis.py`):** `val_raw` üzerinde (veri sızıntısı olmadan) **Platt (Sigmoid)** ve **Isotonic** kalibrasyonları uygulandı (`results/calibration_comparison_kc1.csv`, `results/calibration_summary.json`, `results/figures/11_calibration_curve.png`):

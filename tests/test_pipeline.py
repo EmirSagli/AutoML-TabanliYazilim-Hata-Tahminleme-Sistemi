@@ -21,7 +21,8 @@ from src.calibration_analysis import compute_ece
 from src.code_metrics import extract_kc1_metrics, generate_refactoring_advice
 from src.eda_and_preprocess import TARGET_COL, impute_with_train_median
 from src.effort_and_cost_analysis import compute_popt, evaluate_cost_at_thresholds
-from src.quality_gate import scan_target
+from src.mine_python_dataset import collect_functions, innermost_function, is_bug_fix, is_source_file
+from src.quality_gate import extract_functions_from_file, scan_target
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -147,6 +148,67 @@ class TestPreprocessingAndModel(unittest.TestCase):
         self.assertIn("Brier Score", cal_df.columns)
         self.assertIn("ECE (8-bin)", cal_df.columns)
         self.assertTrue((cal_df["Brier Score"] < 0.30).all())
+
+
+class TestPythonDefectMining(unittest.TestCase):
+    def test_bug_fix_commit_siniflandirma(self):
+        self.assertTrue(is_bug_fix("Fix crash when header is None"))
+        self.assertTrue(is_bug_fix("Handle empty body\n\nFixes #1234"))
+        self.assertFalse(is_bug_fix("Fix typo in docs"))
+        self.assertFalse(is_bug_fix("fix type hints for Response"))
+        self.assertFalse(is_bug_fix("Add new streaming API"))
+
+    def test_kaynak_dosya_filtresi(self):
+        self.assertTrue(is_source_file("src/httpx/_client.py"))
+        self.assertFalse(is_source_file("tests/test_client.py"))
+        self.assertFalse(is_source_file("src/pip/_vendor/rich/text.py"))
+        self.assertFalse(is_source_file("docs/conf.py"))
+
+    def test_fonksiyon_eslestirme_nitelikli_ad(self):
+        src = (
+            "class A:\n"
+            "    def f(self):\n"
+            "        def inner():\n"
+            "            return 1\n"
+            "        return inner()\n"
+            "\n"
+            "def g():\n"
+            "    return 2\n"
+        )
+        funcs = collect_functions(src)
+        names = {f["qualname"] for f in funcs}
+        self.assertEqual(names, {"A.f", "A.f.inner", "g"})
+        self.assertEqual(innermost_function(funcs, 4), "A.f.inner")
+        self.assertEqual(innermost_function(funcs, 5), "A.f")
+        self.assertEqual(innermost_function(funcs, 8), "g")
+        self.assertIsNone(innermost_function(funcs, 6))
+
+    def test_python_veri_seti_ve_modeli(self):
+        df = pd.read_csv(ROOT_DIR / "datasets" / "python_defects.csv")
+        self.assertGreater(len(df), 10000)
+        self.assertGreaterEqual(df["project"].nunique(), 10)
+        self.assertTrue(set(df["defects"].unique()) <= {0, 1})
+        for col in ["prior_changes", "prior_fixes", "prior_authors", "file_prior_changes"]:
+            self.assertIn(col, df.columns)
+
+        with open(MODELS_DIR / "python_model_metadata.json", encoding="utf-8") as f:
+            meta = json.load(f)
+        model = joblib.load(MODELS_DIR / "python_flaml_model.joblib")
+        prob = model.predict_proba(df[meta["feature_cols"]].head(50))[:, 1]
+        self.assertTrue(((prob >= 0) & (prob <= 1)).all())
+
+    def test_quality_gate_sinif_metotlarini_atlamaz(self):
+        # Girintili sinif metotlari dedent edilmeden ast.parse'a verildiginde atlaniyordu
+        import tempfile
+
+        code = "class Sepet:\n    def toplam(self, x):\n        if x:\n            return x * 2\n        return 0\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ornek.py"
+            path.write_text(code, encoding="utf-8")
+            funcs = extract_functions_from_file(path)
+        self.assertEqual(len(funcs), 1)
+        metrics = extract_kc1_metrics(funcs[0]["source"])
+        self.assertGreaterEqual(metrics["v(g)"], 2)
 
 
 if __name__ == "__main__":

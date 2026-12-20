@@ -16,6 +16,7 @@ import argparse
 import ast
 import json
 import sys
+import textwrap
 from pathlib import Path
 
 import joblib
@@ -45,7 +46,8 @@ def extract_functions_from_file(py_path: Path) -> list[dict]:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             start = max(node.lineno - 1, 0)
             end = getattr(node, "end_lineno", start + 1)
-            snippet = "\n".join(lines[start:end])
+            # Sinif metotlari girintili oldugu icin dedent edilmezse ast.parse hata verip atlaniyordu
+            snippet = textwrap.dedent("\n".join(lines[start:end]))
             funcs.append({
                 "file": str(py_path),
                 "function": node.name,
