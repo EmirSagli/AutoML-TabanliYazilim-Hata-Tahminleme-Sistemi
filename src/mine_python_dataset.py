@@ -26,6 +26,9 @@ Yontem (surum/snapshot tabanli etiketleme, SZZ benzeri):
 Kullanim:
     python src/mine_python_dataset.py                 # varsayilan repo listesi
     python src/mine_python_dataset.py --repos psf/requests pallets/flask
+    # Zaman tabanli deney icin iki ayri snapshot (2 yillik etiket pencereleri):
+    python src/mine_python_dataset.py --snapshot 2019-01-01 --window-years 2 --out-name python_defects_2019
+    python src/mine_python_dataset.py --snapshot 2021-01-01 --window-years 2 --out-name python_defects_2021
 """
 
 from __future__ import annotations
@@ -331,6 +334,8 @@ def main() -> None:
     parser.add_argument("--snapshot", default="2021-01-01", help="Snapshot tarihi (YYYY-MM-DD)")
     parser.add_argument("--window-years", type=int, default=4, help="Gozlem penceresi (yil)")
     parser.add_argument("--history-years", type=int, default=2, help="Surec metrikleri icin gecmis pencere (yil)")
+    parser.add_argument("--out-name", default="python_defects",
+                        help="Cikti dosya adi (datasets/<ad>.csv ve <ad>_summary.json)")
     args = parser.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -346,7 +351,7 @@ def main() -> None:
             infos.append(info)
 
     data = pd.concat(frames, ignore_index=True)
-    data.to_csv(OUT_DIR / "python_defects.csv", index=False)
+    data.to_csv(OUT_DIR / f"{args.out_name}.csv", index=False)
     summary = {
         "snapshot": args.snapshot,
         "window_years": args.window_years,
@@ -356,7 +361,7 @@ def main() -> None:
         "defect_rate": round(float(data["defects"].mean()), 4),
         "projects": infos,
     }
-    with open(OUT_DIR / "python_defects_summary.json", "w", encoding="utf-8") as f:
+    with open(OUT_DIR / f"{args.out_name}_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
     print(f"\nToplam: {len(data)} fonksiyon, {summary['n_defective']} hatali (%{100 * summary['defect_rate']:.1f})")
 

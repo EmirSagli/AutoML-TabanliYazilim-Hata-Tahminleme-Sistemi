@@ -1,0 +1,613 @@
+{
+  "snapshot": "2021-01-01",
+  "window_years": 2,
+  "history_years": 2,
+  "n_functions": 18655,
+  "n_defective": 649,
+  "defect_rate": 0.0348,
+  "projects": [
+    {
+      "project": "psf/requests",
+      "snapshot_commit": "c2b307dbefe21177af03f9feb37181a89a799fcc",
+      "snapshot_date": "2021-01-01",
+      "window_until": "2023-01-01",
+      "history_since": "2019-01-01",
+      "n_functions": 230,
+      "n_defective": 9,
+      "defect_rate": 0.0391,
+      "n_fix_commits_matched": 9,
+      "example_fix_commits": [
+        {
+          "sha": "79f2ec3acc4e24fef6e6ce31ad7b1d4e2f77be31",
+          "subject": "Grammar fix (#6133)",
+          "n_functions": 1
+        },
+        {
+          "sha": "2d5517682b3b38547634d153cea43d48fbc8cdb5",
+          "subject": "Fix inconsistent exception for JSONDecode error (#6097)",
+          "n_functions": 1
+        },
+        {
+          "sha": "79c4a017fe341fb989d3a7876cf4e44b87601b58",
+          "subject": "Fix environment CA Bundle resolution",
+          "n_functions": 1
+        },
+        {
+          "sha": "38f3f8ecb93cadfac03a6b7b3173018ac829d0cf",
+          "subject": "Fix auth parsing for proxies",
+          "n_functions": 1
+        },
+        {
+          "sha": "4246792b818ce804fb1bb98877c8ec7e8f71b2ca",
+          "subject": "Fix erroneous use of 'schema' instead of 'scheme'",
+          "n_functions": 1
+        }
+      ]
+    },
+    {
+      "project": "pallets/flask",
+      "snapshot_commit": "d42eac90f6e3f0c84736005a78c262a66187cc74",
+      "snapshot_date": "2021-01-01",
+      "window_until": "2023-01-01",
+      "history_since": "2019-01-01",
+      "n_functions": 345,
+      "n_defective": 21,
+      "defect_rate": 0.0609,
+      "n_fix_commits_matched": 20,
+      "example_fix_commits": [
+        {
+          "sha": "0d8c8ba71bc6362e6ea9af08146dc97e1a0a8abc",
+          "subject": "Fix docstring of test_request_context (#4821)",
+          "n_functions": 1
+        },
+        {
+          "sha": "746455d1038fd5479f396cbf2d19b48edfeb8290",
+          "subject": "Fix misrendered docstring",
+          "n_functions": 1
+        },
+        {
+          "sha": "a6a7a57380cd8f7410753c3b819ba6d09198d8c9",
+          "subject": "fix default value of app.env",
+          "n_functions": 1
+        },
+        {
+          "sha": "095651be9eec58ddb0c2eb6158318b1c703c67c5",
+          "subject": "fix has_app_context and has_request_context",
+          "n_functions": 2
+        },
+        {
+          "sha": "3ba37d2afe6511c3f3153248f7342174bea5b131",
+          "subject": "fix uninstalled package tests under tox",
+          "n_functions": 2
+        }
+      ]
+    },
+    {
+      "project": "pallets/click",
+      "snapshot_commit": "dd6d1ce3756fe0b35f063ab443586a8afa4ba0f0",
+      "snapshot_date": "2021-01-01",
+      "window_until": "2023-01-01",
+      "history_since": "2019-01-01",
+      "n_functions": 496,
+      "n_defective": 18,
+      "defect_rate": 0.0363,
+      "n_fix_commits_matched": 11,
+      "example_fix_commits": [
+        {
+          "sha": "92cebe902aa7f03a89f6b261d897964dd9c5fa43",
+          "subject": "fix readable path check error message",
+          "n_functions": 1
+        },
+        {
+          "sha": "e0033315510510acdba14e880a361ccca091fb4b",
+          "subject": "fix ParamType.to_info_dict() with no name",
+          "n_functions": 1
+        },
+        {
+          "sha": "bda6381ad05e3b0d2ed07b1489db80b10eed8bd8",
+          "subject": "Fix type for `file` argument",
+          "n_functions": 1
+        },
+        {
+          "sha": "18070584fc0bd34925092b15af3381e9605b5517",
+          "subject": "fix type for show_default, can be str",
+          "n_functions": 1
+        },
+        {
+          "sha": "ee56925bc4f5451a125317e183f498e8bd1aecb3",
+          "subject": "Fix is_bool_flag being set to True even if is_flag is False",
+          "n_functions": 1
+        }
+      ]
+    },
+    {
+      "project": "pallets/jinja",
+      "snapshot_commit": "e39c87c4d474e36dde3b3576a674980e6f4699e1",
+      "snapshot_date": "2021-01-01",
+      "window_until": "2023-01-01",
+      "history_since": "2019-01-01",
+      "n_functions": 762,
+      "n_defective": 5,
+      "defect_rate": 0.0066,
+      "n_fix_commits_matched": 4,
+      "example_fix_commits": [
+        {
+          "sha": "746bb95780c17687b27b6d1bf4df1216f0da972c",
+          "subject": "Fix race conditions in FileSystemBytecodeCache",
+          "n_functions": 3
+        },
+        {
+          "sha": "e802be7520acec0d181ab442922ea11f986c3e4e",
+          "subject": "fix Markup subclass",
+          "n_functions": 1
+        },
+        {
+          "sha": "49d5f9788c32033d624ce443f1830871a0c79675",
+          "subject": "fix bug with cached templates not using new globals",
+          "n_functions": 1
+        },
+        {
+          "sha": "bd8bad37d1c0e2d8995a44fd88e234f5340afec5",
+          "subject": "native_concat: pass only strings to literal_eval",
+          "n_functions": 1
+        }
+      ]
+    },
+    {
+      "project": "pallets/werkzeug",
+      "snapshot_commit": "da1ae87e20be5265616d34394b6bf1851934b799",
+      "snapshot_date": "2021-01-01",
+      "window_until": "2023-01-01",
+      "history_since": "2019-01-01",
+      "n_functions": 1107,
+      "n_defective": 18,
+      "defect_rate": 0.0163,
+      "n_fix_commits_matched": 20,
+      "example_fix_commits": [
+        {
+          "sha": "eef696b15c5e9fc20ed718f6685a3f21f2fbc3b8",
+          "subject": "Specify HTTP error on wrong Content-Type",
+          "n_functions": 3
+        },
+        {
+          "sha": "ee5f5cd4227a7fcf0508231ba9515e5c0d5874c8",
+          "subject": "fix unclosed socket ResourceWarning",
+          "n_functions": 3
+        },
+        {
+          "sha": "8e084470a0c0868eb18fb0faa3d516498aae2632",
+          "subject": "Bugfix rewrite the rule parsing",
+          "n_functions": 2
+        },
+        {
+          "sha": "56a24f760ac90726f7147832b5881cc1c6199c01",
+          "subject": "Bugfix the calculation of weighting based on static parts",
+          "n_functions": 1
+        },
+        {
+          "sha": "3a408edffde8a006a644d9c2d7bd32973421b924",
+          "subject": "Bugfix ensure that the entire part is matched",
+          "n_functions": 1
+        }
+      ]
+    },
+    {
+      "project": "encode/httpx",
+      "snapshot_commit": "3bf18637c1289575f3cc00467fbde1a34bbdf332",
+      "snapshot_date": "2021-01-01",
+      "window_until": "2023-01-01",
+      "history_since": "2019-01-01",
+      "n_functions": 368,
+      "n_defective": 9,
+      "defect_rate": 0.0245,
+      "n_fix_commits_matched": 9,
+      "example_fix_commits": [
+        {
+          "sha": "d5900cd40ec85e47800e21e77bc684b9f65325ed",
+          "subject": "Fix empty query params (#2354)",
+          "n_functions": 1
+        },
+        {
+          "sha": "ccd98b1a6de221fa4b497de7f7bdf89b1347024d",
+          "subject": "Relax `HeaderTypes` type alias definition (#2317)",
+          "n_functions": 1
+        },
+        {
+          "sha": "2814fd379c4738d402e57f9560194b42adee8ebf",
+          "subject": "Fix console markup escaping issue (#1866)",
+          "n_functions": 2
+        },
+        {
+          "sha": "321d4aa5097fe7f24cdfed7191c44de589294780",
+          "subject": "Fix Headers.update to correctly handle repeated headers (#2038)",
+          "n_functions": 1
+        },
+        {
+          "sha": "b7dc0c3df68279ce89f016a69a41b27a2346d54d",
+          "subject": "Fix for stream uploads that subclass SyncByteStream/AsyncByteStream (#2016)",
+          "n_functions": 2
+        }
+      ]
+    },
+    {
+      "project": "psf/black",
+      "snapshot_commit": "33d861371533d64a54af419798f1ddfa692f388c",
+      "snapshot_date": "2021-01-01",
+      "window_until": "2023-01-01",
+      "history_since": "2019-01-01",
+      "n_functions": 425,
+      "n_defective": 32,
+      "defect_rate": 0.0753,
+      "n_fix_commits_matched": 70,
+      "example_fix_commits": [
+        {
+          "sha": "29dd25725303992d36c3a75c3a071080ac06085f",
+          "subject": "Fix an issue where extra empty lines are added. (#3470)",
+          "n_functions": 1
+        },
+        {
+          "sha": "73c2d5514ce604141abe176b1f3e5cd35ff51d56",
+          "subject": "Fix a crash in ESP where a standalone comment is placed before a dict's value (#3469)",
+          "n_functions": 1
+        },
+        {
+          "sha": "1e8217fd6284bdb020e7ca70964d677a3016f914",
+          "subject": "Fix an f-string crash in ESP. (#3463)",
+          "n_functions": 1
+        },
+        {
+          "sha": "78163939f157d9e18a8c0528fc5e1c58b1c1e69c",
+          "subject": "Fix an infinite recursion error exposed by #3440 (#3444)",
+          "n_functions": 1
+        },
+        {
+          "sha": "a2821815af5f5a706c673279d6405e286d6e95b8",
+          "subject": "Fix a crash when a colon line is marked between `# fmt: off` and `# fmt: on` (#3439)",
+          "n_functions": 1
+        }
+      ]
+    },
+    {
+      "project": "Textualize/rich",
+      "snapshot_commit": "70d40da7336dd9f934ecfb83ac993565b80fe84d",
+      "snapshot_date": "2021-01-01",
+      "window_until": "2023-01-01",
+      "history_since": "2019-01-01",
+      "n_functions": 625,
+      "n_defective": 99,
+      "defect_rate": 0.1584,
+      "n_fix_commits_matched": 108,
+      "example_fix_commits": [
+        {
+          "sha": "75c646288a51eee5ced2a6cd5b0e078e99ce4b1b",
+          "subject": "fix table rendering order of box elements",
+          "n_functions": 1
+        },
+        {
+          "sha": "9692794b88e352643088c6661ad06d9be6d6061f",
+          "subject": "Fix syntax error when building with nuitka",
+          "n_functions": 1
+        },
+        {
+          "sha": "c3a24505978756e7e5802cbb22dc2aecc8c1b136",
+          "subject": "fix for fileno",
+          "n_functions": 1
+        },
+        {
+          "sha": "4346d3199fb5c283f685408c8b529c51121b514d",
+          "subject": "fix for locals maz length",
+          "n_functions": 2
+        },
+        {
+          "sha": "e57b4f0d705ca1be24798ed99ab2dc645f663fe5",
+          "subject": "Fix type of `spinner_style` argument in `Console.status`",
+          "n_functions": 1
+        }
+      ]
+    },
+    {
+      "project": "pytest-dev/pytest",
+      "snapshot_commit": "5f11a35b99e3606b003f695b908496c363796074",
+      "snapshot_date": "2021-01-01",
+      "window_until": "2023-01-01",
+      "history_since": "2019-01-01",
+      "n_functions": 1613,
+      "n_defective": 133,
+      "defect_rate": 0.0825,
+      "n_fix_commits_matched": 83,
+      "example_fix_commits": [
+        {
+          "sha": "b31db4809be18b43ba714b80b10285b463cc9315",
+          "subject": "Avoid truncation when truncating means longer output (#10446)",
+          "n_functions": 2
+        },
+        {
+          "sha": "9fbd67dd4b1baa6889dbb2073c17b85da39f80d9",
+          "subject": "Class methods can now be discovered as tests (#10552)",
+          "n_functions": 1
+        },
+        {
+          "sha": "857e34ef8555c48cb5c44f143a0d6692efb6c60f",
+          "subject": "Fix bug where file system root was erroneously be used as rootdir on Windows",
+          "n_functions": 1
+        },
+        {
+          "sha": "99dfc19fe62c15cd8717d30a3d5b50352931697a",
+          "subject": "Fix `tmp_path_retention_policy` crash when skipping from fixture (#10517)",
+          "n_functions": 2
+        },
+        {
+          "sha": "791b51d0faea365aa9474bb83f9cd964fe265c21",
+          "subject": "Show test name when skipping from fixture (#10482)",
+          "n_functions": 1
+        }
+      ]
+    },
+    {
+      "project": "pypa/pip",
+      "snapshot_commit": "ca053fbe8885274b6721b51b36182748c96a0387",
+      "snapshot_date": "2021-01-01",
+      "window_until": "2023-01-01",
+      "history_since": "2019-01-01",
+      "n_functions": 1228,
+      "n_defective": 35,
+      "defect_rate": 0.0285,
+      "n_fix_commits_matched": 42,
+      "example_fix_commits": [
+        {
+          "sha": "da478818c1c1d45770487f4346351413d92f61c9",
+          "subject": "Fix isolated environment scripts path on Debian",
+          "n_functions": 3
+        },
+        {
+          "sha": "98aa8b5298340dd57b1e02d24943410491a261b9",
+          "subject": "Restrict `#egg=` fragments to valid PEP 508 names",
+          "n_functions": 2
+        },
+        {
+          "sha": "19e802250e93ee5c9b35ef72a70d0ae4e32155c4",
+          "subject": "Use the \"venv\" scheme if available to obtain prefixed lib paths",
+          "n_functions": 1
+        },
+        {
+          "sha": "2c195f9c2ccf3a040cad185f5cb4f63795501f8e",
+          "subject": "Fix multi-digit version in entry point replacement",
+          "n_functions": 1
+        },
+        {
+          "sha": "fdc262f06936fb406af2af74ad6b0946ac1f4bd8",
+          "subject": "Fix error message and improve help text",
+          "n_functions": 2
+        }
+      ]
+    },
+    {
+      "project": "scrapy/scrapy",
+      "snapshot_commit": "e494a3f73318db76d7c56e65bc632cd5875b8825",
+      "snapshot_date": "2021-01-01",
+      "window_until": "2023-01-01",
+      "history_since": "2019-01-01",
+      "n_functions": 1445,
+      "n_defective": 29,
+      "defect_rate": 0.0201,
+      "n_fix_commits_matched": 26,
+      "example_fix_commits": [
+        {
+          "sha": "517ed0749b81b234dd99f3c2538dc64c7513a80f",
+          "subject": "Fix overwriting repeated headers",
+          "n_functions": 1
+        },
+        {
+          "sha": "7ae32ea38d9b78402528ac3dffc8e1c5f1cf86b7",
+          "subject": "Fix transparency for processed webp images (#5767)",
+          "n_functions": 1
+        },
+        {
+          "sha": "1200a545439677942085f392d7477ee37b62691e",
+          "subject": "minor fix for readability",
+          "n_functions": 1
+        },
+        {
+          "sha": "ae3fd0172972f672c3cf3291bcf9f28073e8d4d0",
+          "subject": "Fix stray “commands” (#5712)",
+          "n_functions": 1
+        },
+        {
+          "sha": "b61b71c6f015d45f6e98a4280bf4993517180045",
+          "subject": "Replace indentation of source before parsing with ast.",
+          "n_functions": 1
+        }
+      ]
+    },
+    {
+      "project": "aio-libs/aiohttp",
+      "snapshot_commit": "3edc43c1bb718b01a1fbd67b01937cff9058e437",
+      "snapshot_date": "2021-01-01",
+      "window_until": "2023-01-01",
+      "history_since": "2019-01-01",
+      "n_functions": 1139,
+      "n_defective": 44,
+      "defect_rate": 0.0386,
+      "n_fix_commits_matched": 45,
+      "example_fix_commits": [
+        {
+          "sha": "549e6a461a4d2177fffba098528ec754dcf48e76",
+          "subject": "Refactor code to use HTTPStatus instead of http.server (#6903)",
+          "n_functions": 2
+        },
+        {
+          "sha": "640bb1ef50b93303c3ef857cbf2f89cd94e9137a",
+          "subject": "Fix unicode errors (#7044) (#7099)",
+          "n_functions": 2
+        },
+        {
+          "sha": "bce6e3c7324f53342bcd225103771c509fc4a67f",
+          "subject": "Fix unicode errors (#7044)",
+          "n_functions": 2
+        },
+        {
+          "sha": "695b0dc4bada1aca19a1bb99ea52176409658951",
+          "subject": "[PR #6810/ec714c82 backport][3.9] Fix readuntil work  (#7079)",
+          "n_functions": 1
+        },
+        {
+          "sha": "ec714c820fd12aebe8d5d8594cd50345164d6bb0",
+          "subject": "Fix readuntil work  (#6810)",
+          "n_functions": 1
+        }
+      ]
+    },
+    {
+      "project": "tornadoweb/tornado",
+      "snapshot_commit": "695420847f536446de5245df9973653d65dc2d3a",
+      "snapshot_date": "2021-01-01",
+      "window_until": "2023-01-01",
+      "history_since": "2019-01-01",
+      "n_functions": 1239,
+      "n_defective": 7,
+      "defect_rate": 0.0056,
+      "n_fix_commits_matched": 9,
+      "example_fix_commits": [
+        {
+          "sha": "217d57690eb00a86d9eeaee6fe6280fced683f60",
+          "subject": "Fix contextvars.Context propagation to first yield with native coroutines (#3176)",
+          "n_functions": 1
+        },
+        {
+          "sha": "cd15bc9311af5c450a3138cb607b0c4e020b77e7",
+          "subject": "Fix URL plural",
+          "n_functions": 1
+        },
+        {
+          "sha": "4230bbc059b2df9b17c39406d22d1445682204e7",
+          "subject": "fix[curl_httpclient]: allow HTTP header to include non-ASCII ISO8859-1 values",
+          "n_functions": 1
+        },
+        {
+          "sha": "d28e288608889ab242b07495e8d4aeac9a6a6508",
+          "subject": "fix[web]: disallow negative quality values in Accept-Language",
+          "n_functions": 1
+        },
+        {
+          "sha": "455eb2929210c3348afdcaa5568b52103865f736",
+          "subject": "fix[web]: fix ignoring quality=0 values in Accept-Language",
+          "n_functions": 1
+        }
+      ]
+    },
+    {
+      "project": "marshmallow-code/marshmallow",
+      "snapshot_commit": "e0bc19ed1d3902f27e378976f92e739dc6183f74",
+      "snapshot_date": "2021-01-01",
+      "window_until": "2023-01-01",
+      "history_since": "2019-01-01",
+      "n_functions": 239,
+      "n_defective": 10,
+      "defect_rate": 0.0418,
+      "n_fix_commits_matched": 6,
+      "example_fix_commits": [
+        {
+          "sha": "b9e151199ad6de290c21497aa7eac5622020ad4a",
+          "subject": "Fix get_declared_fields docstring",
+          "n_functions": 1
+        },
+        {
+          "sha": "af5d3cc270242abc8422e493db965ba0087c70a8",
+          "subject": "Fix small issues with TimeDelta serialization type",
+          "n_functions": 3
+        },
+        {
+          "sha": "062ed281b0b80cd8023fb3dd1c5e6bd2ad4bd6da",
+          "subject": "Validate values passed for 'unknown' (#1989)",
+          "n_functions": 4
+        },
+        {
+          "sha": "d2a0cdb73807b2b28217850ee54edc29171e49cb",
+          "subject": "Fix: TimeDelta Precision Errors (#1867)",
+          "n_functions": 2
+        },
+        {
+          "sha": "ce69a116dbb2a8fa0fa210e113f2601d81c2cf12",
+          "subject": "Fix type-hints for `data` arg in `Schema.validate` (#1868)",
+          "n_functions": 1
+        }
+      ]
+    },
+    {
+      "project": "python-attrs/attrs",
+      "snapshot_commit": "446386a36d6d57b726c03b8a61b99b801aab1dd6",
+      "snapshot_date": "2021-01-01",
+      "window_until": "2023-01-01",
+      "history_since": "2019-01-01",
+      "n_functions": 173,
+      "n_defective": 33,
+      "defect_rate": 0.1908,
+      "n_fix_commits_matched": 17,
+      "example_fix_commits": [
+        {
+          "sha": "0f6a9b47534912189db1200aeb7c9fb19348311e",
+          "subject": "Add unsafe_hash alias for class-wide hash (#1065)",
+          "n_functions": 4
+        },
+        {
+          "sha": "6b73e8e01564ca60f4c6d8c79d7e5904bef52163",
+          "subject": "Fix type docstring",
+          "n_functions": 1
+        },
+        {
+          "sha": "a8191556c0aad84125d2c3435c5a2352b2f8a9ba",
+          "subject": "Speedup `_setattr` usage and fix slight performance regressions (#991)",
+          "n_functions": 7
+        },
+        {
+          "sha": "c428229aca34833fc0e5db9d6fc21efca48356fd",
+          "subject": "Refer to glossary explicitly so it's not in fixed font",
+          "n_functions": 1
+        },
+        {
+          "sha": "947bfb542104209a587280701d8cb389c813459d",
+          "subject": "Fix hashing for custom `eq` objects (#909)",
+          "n_functions": 3
+        }
+      ]
+    },
+    {
+      "project": "sqlalchemy/sqlalchemy",
+      "snapshot_commit": "a098320b36106ce28594707923c8ee504e6d3c0b",
+      "snapshot_date": "2021-01-01",
+      "window_until": "2023-01-01",
+      "history_since": "2019-01-01",
+      "n_functions": 7221,
+      "n_defective": 147,
+      "defect_rate": 0.0204,
+      "n_fix_commits_matched": 77,
+      "example_fix_commits": [
+        {
+          "sha": "f217a5c337ff8bf76edf96b3b38c91dceeebf67f",
+          "subject": "Fix equality comparison between a PG Range and a different class instance",
+          "n_functions": 3
+        },
+        {
+          "sha": "8a152ec391118a05ac54974d0f013cf0e99c7832",
+          "subject": "fix construct_params() for render_postcompile; add new API",
+          "n_functions": 3
+        },
+        {
+          "sha": "509ffeedefca1ad0ad8e29c6c3410d270fb3d2b9",
+          "subject": "fix optionalized forms for dict[]",
+          "n_functions": 10
+        },
+        {
+          "sha": "e43e240a0088ac429eb551c7ea1c537c266b4853",
+          "subject": "Fix inferred type of async_sessionmaker",
+          "n_functions": 4
+        },
+        {
+          "sha": "645977088404da0ed6d72ae7638a7d23dcf1e8e7",
+          "subject": "Fix Azure Synapse connection error",
+          "n_functions": 1
+        }
+      ]
+    }
+  ]
+}

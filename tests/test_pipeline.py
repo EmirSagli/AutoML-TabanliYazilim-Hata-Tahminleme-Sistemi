@@ -211,5 +211,22 @@ class TestPythonDefectMining(unittest.TestCase):
         self.assertGreaterEqual(metrics["v(g)"], 2)
 
 
+class TestLLMComparison(unittest.TestCase):
+    def test_llm_cevap_ayristirma(self):
+        from src.llm_defect_eval import parse_risk
+
+        self.assertEqual(parse_risk('{"risk": 35, "reason": "kenar durum yok"}'), (35.0, "kenar durum yok"))
+        self.assertEqual(parse_risk('Sonuc: "risk": 80')[0], 80.0)
+        self.assertIsNone(parse_risk("anlamsiz cevap")[0])
+
+    def test_llm_ornek_dosyasi(self):
+        rows = [json.loads(l) for l in (ROOT_DIR / "datasets" / "llm_sample.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len(rows), 400)
+        self.assertEqual(sum(r["label"] for r in rows), 100)
+        self.assertEqual(len({r["id"] for r in rows}), 400)
+        for r in rows[:20]:
+            self.assertTrue(r["code"].lstrip().startswith(("def ", "async def ")))
+
+
 if __name__ == "__main__":
     unittest.main()

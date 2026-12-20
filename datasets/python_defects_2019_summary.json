@@ -1,0 +1,542 @@
+{
+  "snapshot": "2019-01-01",
+  "window_years": 2,
+  "history_years": 2,
+  "n_functions": 15427,
+  "n_defective": 650,
+  "defect_rate": 0.0421,
+  "projects": [
+    {
+      "project": "psf/requests",
+      "snapshot_commit": "2aab9a9a39fdfdfbd37cc8494259cb0ebb36a5e9",
+      "snapshot_date": "2019-01-01",
+      "window_until": "2021-01-01",
+      "history_since": "2017-01-01",
+      "n_functions": 230,
+      "n_defective": 9,
+      "defect_rate": 0.0391,
+      "n_fix_commits_matched": 8,
+      "example_fix_commits": [
+        {
+          "sha": "9ed5db8ed28e816b597dafd328b342ec95466afa",
+          "subject": "fix raise_for_status docstring (#5293)",
+          "n_functions": 1
+        },
+        {
+          "sha": "fd13816d015c4c90ee65297fa996caea6a094ed1",
+          "subject": "Revert \"Fix for response with UTF-8 BOM #4976\"",
+          "n_functions": 1
+        },
+        {
+          "sha": "b15056d1d3c4ca3546c88b9fe390f0721b198c2e",
+          "subject": "Revert \"#4965 fix: Accessing response.content twice removes forgets read error.\"",
+          "n_functions": 3
+        },
+        {
+          "sha": "bd100472443dcf4189630f6b1ed3ec0a61259dd8",
+          "subject": "#4965 fix: Accessing response.content twice removes forgets read error.",
+          "n_functions": 3
+        },
+        {
+          "sha": "d91fe00983f1c66b9a428fe1ad15bf6ea8238972",
+          "subject": "#4965 fix-draw: Accessing response.content twice removes forgets read error.",
+          "n_functions": 3
+        }
+      ]
+    },
+    {
+      "project": "pallets/flask",
+      "snapshot_commit": "62621ba0fdbf55656adc260965594b3128f485e7",
+      "snapshot_date": "2019-01-01",
+      "window_until": "2021-01-01",
+      "history_since": "2017-01-01",
+      "n_functions": 361,
+      "n_defective": 12,
+      "defect_rate": 0.0332,
+      "n_fix_commits_matched": 13,
+      "example_fix_commits": [
+        {
+          "sha": "5da342e4dd7dfcc16aa25928ea91d69c2d362f73",
+          "subject": "fix docstring and remove redundant parentheses",
+          "n_functions": 1
+        },
+        {
+          "sha": "a5ecdfa7a57bf6bcba7391fc6d356e3f7de33e57",
+          "subject": "Fixes for PEP451 import loaders and pytest 5.x",
+          "n_functions": 1
+        },
+        {
+          "sha": "53c893b646252d610e877eb9385e9e250a1ae5e1",
+          "subject": "fix string concats left over by black",
+          "n_functions": 6
+        },
+        {
+          "sha": "e45370b9940823daae4c3959158ded4a9e3f7f60",
+          "subject": "Fix name of kwargs parameter",
+          "n_functions": 1
+        },
+        {
+          "sha": "976dfedaa9efdb566333ea829b12751820268f67",
+          "subject": "Convert make_test_environ_builder into class (fixes #3207)",
+          "n_functions": 3
+        }
+      ]
+    },
+    {
+      "project": "pallets/click",
+      "snapshot_commit": "d053249a6899bceabf87c6222f51a53f2f700228",
+      "snapshot_date": "2019-01-01",
+      "window_until": "2021-01-01",
+      "history_since": "2017-01-01",
+      "n_functions": 462,
+      "n_defective": 9,
+      "defect_rate": 0.0195,
+      "n_fix_commits_matched": 9,
+      "example_fix_commits": [
+        {
+          "sha": "11c286a37d55357b82c7e5db7237544cd79fe25a",
+          "subject": "fix edit() require_save check for fast editors",
+          "n_functions": 1
+        },
+        {
+          "sha": "ce498eb559e37852e6c69651a5176b4b6fcf28e8",
+          "subject": "Make ``BOOL`` accept the strings \"on\" and \"off\".  Closes #1629.",
+          "n_functions": 1
+        },
+        {
+          "sha": "f6710e540602de40e556f32f7e80f44719906304",
+          "subject": "fix: always use parameter UTF-8 fallback",
+          "n_functions": 1
+        },
+        {
+          "sha": "f957fba83bf53141c3fdfda5ee4a40a5227f15ce",
+          "subject": "fix a memory leak and missing error check in _get_windows_argv",
+          "n_functions": 1
+        },
+        {
+          "sha": "e4bb120808d6effa31d7291da5c72f09511de564",
+          "subject": "fix newline wrapping in option help",
+          "n_functions": 2
+        }
+      ]
+    },
+    {
+      "project": "pallets/jinja",
+      "snapshot_commit": "9fe9520f2daa1df6079b188adba758d6e03d6af2",
+      "snapshot_date": "2019-01-01",
+      "window_until": "2021-01-01",
+      "history_since": "2017-01-01",
+      "n_functions": 750,
+      "n_defective": 14,
+      "defect_rate": 0.0187,
+      "n_fix_commits_matched": 12,
+      "example_fix_commits": [
+        {
+          "sha": "dbbd082bce92cb21ae3e4f49aa32554e05e5d8fc",
+          "subject": "Fix unintended lstrip_blocks behavior. Fixes #1138",
+          "n_functions": 1
+        },
+        {
+          "sha": "a524e77eec22589e4e657550233a5c3bcf24d046",
+          "subject": "Use importlib machinery to fix PEP 451 import hooks",
+          "n_functions": 1
+        },
+        {
+          "sha": "9933324688170a7037a764717b4e88adefaf4101",
+          "subject": "Use stricter getattr() checks for decorator functions",
+          "n_functions": 6
+        },
+        {
+          "sha": "05dee9b87023930f8131cbc0815b56a23e973c3d",
+          "subject": "Fix attribute access in async code. Fixes #1141",
+          "n_functions": 2
+        },
+        {
+          "sha": "f9f1e3d8b2d484b6c627a3831a3b0cf17ca00316",
+          "subject": "document equivalent generator expressions for filters closes #1068",
+          "n_functions": 5
+        }
+      ]
+    },
+    {
+      "project": "pallets/werkzeug",
+      "snapshot_commit": "bd139894e4689a55428de755ac540cecf3df6856",
+      "snapshot_date": "2019-01-01",
+      "window_until": "2021-01-01",
+      "history_since": "2017-01-01",
+      "n_functions": 1278,
+      "n_defective": 4,
+      "defect_rate": 0.0031,
+      "n_fix_commits_matched": 24,
+      "example_fix_commits": [
+        {
+          "sha": "98f338bd16a6ff52a56fe2cf98c3b0829bbc576b",
+          "subject": "fix reloader path split and join on Windows",
+          "n_functions": 2
+        },
+        {
+          "sha": "6b0230676b786913034e8d7319100e06333d43be",
+          "subject": "prevent reloader crash if stdin is None",
+          "n_functions": 1
+        },
+        {
+          "sha": "ce3686270aebf96ba5d9feb46f736adcbd2577c1",
+          "subject": "Fixes request log output for light terminal themes",
+          "n_functions": 1
+        },
+        {
+          "sha": "1011193fd1adc9da4031970350ea0b5683025716",
+          "subject": "fix signature of subclassed InteractiveInterpreter.runsource",
+          "n_functions": 1
+        },
+        {
+          "sha": "b1931884aec568114a21e8a1016b5d4b75a06a34",
+          "subject": "Fixed bad hash method iteration example",
+          "n_functions": 1
+        }
+      ]
+    },
+    {
+      "project": "psf/black",
+      "snapshot_commit": "3b72ed0d4809a4f485891d0b565379217cb47e9f",
+      "snapshot_date": "2019-01-01",
+      "window_until": "2021-01-01",
+      "history_since": "2017-01-01",
+      "n_functions": 288,
+      "n_defective": 30,
+      "defect_rate": 0.1042,
+      "n_fix_commits_matched": 47,
+      "example_fix_commits": [
+        {
+          "sha": "e912c7ff54c392e92a765c5eff0bd2ca3bb05b47",
+          "subject": "Fix INTERNAL ERROR caused by removing parens from pointless string (#1888)",
+          "n_functions": 1
+        },
+        {
+          "sha": "c3df2c1a69c687d34f41478235c869d0526a46bd",
+          "subject": "fix format_str() docstring to prevent users from running into NameError (#1885)",
+          "n_functions": 1
+        },
+        {
+          "sha": "7d032fa848c8910007a0a41c1ba61d70d2846f48",
+          "subject": "Use lowercase hex numbers fixes #1692 (#1775)",
+          "n_functions": 2
+        },
+        {
+          "sha": "1d8b4d766d912c7b9e91fa885419730c334345ef",
+          "subject": "Correctly handle inline tabs in docstrings (#1810)",
+          "n_functions": 1
+        },
+        {
+          "sha": "6c3f8181854160f3db354f6f6ef3315ef05db8e7",
+          "subject": "Fix bug where black tries to split string on escaped space (#1799)",
+          "n_functions": 1
+        }
+      ]
+    },
+    {
+      "project": "pytest-dev/pytest",
+      "snapshot_commit": "1a9979a8031dba34d6fff240ed41b51a6717edec",
+      "snapshot_date": "2019-01-01",
+      "window_until": "2021-01-01",
+      "history_since": "2017-01-01",
+      "n_functions": 1324,
+      "n_defective": 211,
+      "defect_rate": 0.1594,
+      "n_fix_commits_matched": 191,
+      "example_fix_commits": [
+        {
+          "sha": "48c9a96a03261e7cfa5aad0367a9186d9032904a",
+          "subject": "Fix failing staticmethod tests if they are inherited (#8205)",
+          "n_functions": 1
+        },
+        {
+          "sha": "d46ecbc18b74b895b71e257bf07836cd2cfae89e",
+          "subject": "terminal: fix \"(<Skipped instance>)\" skip reason in test status line",
+          "n_functions": 2
+        },
+        {
+          "sha": "572dfcd160299489e66454de89a608da6f6d468e",
+          "subject": "Compare also paths on Windows when considering ImportPathMismatchError",
+          "n_functions": 2
+        },
+        {
+          "sha": "39b2706f6a8f5129a9d5ea69fe302c86d574fbf0",
+          "subject": "Add 'node_modules' to norecursedirs",
+          "n_functions": 1
+        },
+        {
+          "sha": "265cc2cfece4ee5a2094b7c02dd80cd6099af60f",
+          "subject": "main: fix only one doctest collected on pytest --doctest-modules __init__.py",
+          "n_functions": 1
+        }
+      ]
+    },
+    {
+      "project": "pypa/pip",
+      "snapshot_commit": "61bb651bf168a0d6b7786c18f94a3cc0bc938cc6",
+      "snapshot_date": "2019-01-01",
+      "window_until": "2021-01-01",
+      "history_since": "2017-01-01",
+      "n_functions": 731,
+      "n_defective": 58,
+      "defect_rate": 0.0793,
+      "n_fix_commits_matched": 93,
+      "example_fix_commits": [
+        {
+          "sha": "b2785d8ab97f4e95e663bc29826660bd2afe25e8",
+          "subject": "Drop incorrect line from comment",
+          "n_functions": 1
+        },
+        {
+          "sha": "01a512c7fc29add601a63fc228c48d28a544478d",
+          "subject": "Fix linter error: Add missing function type declaration.",
+          "n_functions": 1
+        },
+        {
+          "sha": "ff5a9b5f6fbc7f9473bbb42ab14125e95bb090a8",
+          "subject": "Merge pull request #8926 from uranusjr/dont-crash-on-check",
+          "n_functions": 1
+        },
+        {
+          "sha": "806c112ed098426f9aaf5e4812d52c8f6ac10ecc",
+          "subject": "Don't crash on 'check' when METADATA is missing",
+          "n_functions": 1
+        },
+        {
+          "sha": "b9e403b1730e8555018794f758e7a9fc871e3833",
+          "subject": "Merge pull request #8716 from McSinyx/fix-range-request-cache",
+          "n_functions": 1
+        }
+      ]
+    },
+    {
+      "project": "scrapy/scrapy",
+      "snapshot_commit": "e1f8b55ba0a132ed28c71661e2df3c5bc27feb75",
+      "snapshot_date": "2019-01-01",
+      "window_until": "2021-01-01",
+      "history_since": "2017-01-01",
+      "n_functions": 1341,
+      "n_defective": 52,
+      "defect_rate": 0.0388,
+      "n_fix_commits_matched": 57,
+      "example_fix_commits": [
+        {
+          "sha": "08f5ed712f4fdafec122f887c3ef06629f35ee0e",
+          "subject": "Fix memory issue due to unexpectedly large server frames",
+          "n_functions": 1
+        },
+        {
+          "sha": "a5872a0fad090c3d3f91f6e03a772265aa50f901",
+          "subject": "Fix output file overwrite with -O (FeedExporter updated) (#4859)",
+          "n_functions": 1
+        },
+        {
+          "sha": "b55c911ddc21a41a6e4204aaf239a16e892de7b5",
+          "subject": "Fix CachingHostnameResolver",
+          "n_functions": 4
+        },
+        {
+          "sha": "30eb005639b77ea94e8859e1d041dfe53048cf77",
+          "subject": "fix: InvalidNegotiatedProtocol __str__ method",
+          "n_functions": 2
+        },
+        {
+          "sha": "e0c3019d90f187482cd84b946b83c496411ec34b",
+          "subject": "fix: ScrapyProxyH2Agent",
+          "n_functions": 8
+        }
+      ]
+    },
+    {
+      "project": "aio-libs/aiohttp",
+      "snapshot_commit": "4bb79e1427610dc107c0445cea45e26846656215",
+      "snapshot_date": "2019-01-01",
+      "window_until": "2021-01-01",
+      "history_since": "2017-01-01",
+      "n_functions": 1122,
+      "n_defective": 94,
+      "defect_rate": 0.0838,
+      "n_fix_commits_matched": 97,
+      "example_fix_commits": [
+        {
+          "sha": "bb0440220785b6006b6afc5f103bddc934fe5507",
+          "subject": "[3.8] Backport fix for setting cookies (#5233)",
+          "n_functions": 2
+        },
+        {
+          "sha": "71b939423fd1d9ee88815079b55861a17f443d48",
+          "subject": "[3.8] Fix race condition on connect when tracing is active (#5259) (#5285) (#5291)",
+          "n_functions": 1
+        },
+        {
+          "sha": "aa11d78356e243be985f1d2a30f733d95417cf08",
+          "subject": "Fix #4012 encoding of content-disposition parameters (#4031)",
+          "n_functions": 2
+        },
+        {
+          "sha": "e4faf771a66b04299f94928900db6ee2785b10e9",
+          "subject": "Fix race condition on connect when tracing is active (#5259) (#5285)",
+          "n_functions": 1
+        },
+        {
+          "sha": "13a43e1b17975e621d7921d16045f701289188fa",
+          "subject": "Fixed static files handling for loops without .sendfile() (#5157) (#5159)",
+          "n_functions": 9
+        }
+      ]
+    },
+    {
+      "project": "tornadoweb/tornado",
+      "snapshot_commit": "b399a9d19c45951e4561e6e580d7e8cf396ef9ff",
+      "snapshot_date": "2019-01-01",
+      "window_until": "2021-01-01",
+      "history_since": "2017-01-01",
+      "n_functions": 1215,
+      "n_defective": 63,
+      "defect_rate": 0.0519,
+      "n_fix_commits_matched": 25,
+      "example_fix_commits": [
+        {
+          "sha": "6f98249dd8a36fd82c25b0be0f998333e07b7ad7",
+          "subject": "Fix return type of _return_result",
+          "n_functions": 1
+        },
+        {
+          "sha": "4f3f24b7198f7f9b6aa41fcccc1e4e4151e55c26",
+          "subject": "WaitIterator: don't re-use _running_future",
+          "n_functions": 3
+        },
+        {
+          "sha": "629d091a92d2586d8a5dbb4d266b1972e3a1c4c0",
+          "subject": "gen: Expliclty track contextvars, fixing contextvars.reset",
+          "n_functions": 5
+        },
+        {
+          "sha": "f1d11efe14a48b5347b8e21022c10df4fb47bace",
+          "subject": "http: fix infinite loop hang with invalid gzip data",
+          "n_functions": 1
+        },
+        {
+          "sha": "89d9c417b5d7a16c1d9c5a0537b3a51ab88f7794",
+          "subject": "asyncio: Improve support Python 3.8 on Windows",
+          "n_functions": 9
+        }
+      ]
+    },
+    {
+      "project": "marshmallow-code/marshmallow",
+      "snapshot_commit": "68560b26ec7e205c0010e6e16905abc33d58ae77",
+      "snapshot_date": "2019-01-01",
+      "window_until": "2021-01-01",
+      "history_since": "2017-01-01",
+      "n_functions": 242,
+      "n_defective": 9,
+      "defect_rate": 0.0372,
+      "n_fix_commits_matched": 27,
+      "example_fix_commits": [
+        {
+          "sha": "1ab5cf753852d9d41e3e0dba2c59728ba62845d4",
+          "subject": "Fix boolean handle unhashable exception",
+          "n_functions": 1
+        },
+        {
+          "sha": "08c4d36d6e8d3b716ce0496d7a13359ca9e00c21",
+          "subject": "Fix usage of intersection/union for OrderedSet in Nested field (#1627)",
+          "n_functions": 1
+        },
+        {
+          "sha": "5619eb995820c3b3560893c2015f93ba7c85d2e7",
+          "subject": "Fix email validation errors",
+          "n_functions": 1
+        },
+        {
+          "sha": "e1e9d3d5972785de44177e9b5a7cb11f07665ff8",
+          "subject": "Fix exception message on invalid IPv6 field value",
+          "n_functions": 1
+        },
+        {
+          "sha": "c847b07b0649c05b2310253134907587849bdce6",
+          "subject": "Fix logic for field both load_only and dump_only",
+          "n_functions": 1
+        }
+      ]
+    },
+    {
+      "project": "python-attrs/attrs",
+      "snapshot_commit": "deb90f9b6f7cf9d2ba894323e7e35ecbdb74d2bf",
+      "snapshot_date": "2019-01-01",
+      "window_until": "2021-01-01",
+      "history_since": "2017-01-01",
+      "n_functions": 131,
+      "n_defective": 28,
+      "defect_rate": 0.2137,
+      "n_fix_commits_matched": 19,
+      "example_fix_commits": [
+        {
+          "sha": "1f627dd3d53e04be96a2f26d7f9f1cdde34953c4",
+          "subject": "Fixed slots inheritance (#718)",
+          "n_functions": 1
+        },
+        {
+          "sha": "f2dabeae82c75abe174aafc7a726481ded929872",
+          "subject": "Fix exception chaining on PyPy (#712)",
+          "n_functions": 3
+        },
+        {
+          "sha": "0e6c74ac1704443d64b63231093b3bc522ca22b5",
+          "subject": "Treat frozensets like sets in asdict/astuple (#704)",
+          "n_functions": 3
+        },
+        {
+          "sha": "48755905ee8088da927a6dc583d4962f7ca16b9b",
+          "subject": "Don't reset custom __setattr__ in slotted classes (#681)",
+          "n_functions": 5
+        },
+        {
+          "sha": "4cfd52db5141cb82b218ab9d881bbb631fa10b4e",
+          "subject": "Fix auto_attrib=None behavior when maybe_cls=None (#675)",
+          "n_functions": 2
+        }
+      ]
+    },
+    {
+      "project": "sqlalchemy/sqlalchemy",
+      "snapshot_commit": "1eaf9dc7776b9833a9fb62fe630b4b9ac63a31f4",
+      "snapshot_date": "2019-01-01",
+      "window_until": "2021-01-01",
+      "history_since": "2017-01-01",
+      "n_functions": 5952,
+      "n_defective": 57,
+      "defect_rate": 0.0096,
+      "n_fix_commits_matched": 42,
+      "example_fix_commits": [
+        {
+          "sha": "3b8a14153da9e7b6694571fa10f6d30c4012ee82",
+          "subject": "Fix issues with JSON and float/numeric",
+          "n_functions": 4
+        },
+        {
+          "sha": "24e93b069a1db97fcbe5ec5ce866b01a7138ff14",
+          "subject": "test fixes for oracle 18c",
+          "n_functions": 1
+        },
+        {
+          "sha": "78229dbe10931b4155f21308bd24fb3768a7b672",
+          "subject": "lambda refactor post-production fixes",
+          "n_functions": 1
+        },
+        {
+          "sha": "ed20e2f95f52a072d0c6b09af095b4cda0436d38",
+          "subject": "Fixes for lambda expressions and relationship loaders",
+          "n_functions": 8
+        },
+        {
+          "sha": "fdf06c9dcf241d863d252532b801a1281f2626de",
+          "subject": "Fixed compile for mssql dialect",
+          "n_functions": 1
+        }
+      ]
+    }
+  ]
+}

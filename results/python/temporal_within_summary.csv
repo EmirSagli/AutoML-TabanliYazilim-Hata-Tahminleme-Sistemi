@@ -1,0 +1,13 @@
+,ROC-AUC,ROC-AUC,PR-AUC,PR-AUC,MCC,MCC
+,mean,std,mean,std,mean,std
+K,,,,,,
+FLAML AutoML | Kod (21 metrik),0.7238,0.0517,0.1358,0.1401,0.1473,0.1101
+FLAML AutoML | Kod + Surec (25),0.6632,0.0691,0.1104,0.1177,0.1169,0.1162
+FLAML AutoML | Surec (4 metrik),0.621,0.0652,0.0964,0.1292,0.0764,0.1038
+LightGBM | Kod (21 metrik),0.6363,0.1188,0.1195,0.1265,0.1004,0.1211
+LightGBM | Kod + Surec (25),0.6548,0.0905,0.1256,0.1244,0.0903,0.0864
+LightGBM | Surec (4 metrik),0.5787,0.0858,0.1037,0.1168,0.056,0.0965
+LogisticRegression | Kod (21 metrik),0.6851,0.1034,0.1498,0.1664,0.1113,0.1339
+LogisticRegression | Kod + Surec (25),0.659,0.1332,0.1568,0.1611,0.1381,0.1123
+LogisticRegression | Surec (4 metrik),0.5998,0.1095,0.1199,0.1465,0.0849,0.1292
+Sadece LOC (modelsiz),0.7396,0.0717,0.165,0.1488,0.1538,0.1181

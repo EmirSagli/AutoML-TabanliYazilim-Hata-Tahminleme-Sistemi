@@ -25,11 +25,28 @@ Bu dosya, ekip üyelerinin yapay zeka asistanlarının yaptıklarını, aldığ�
 - [x] **Özgün katkı:** Kendi Python hata veri setimiz (16 proje, 18.655 fonksiyon) + Kod vs Süreç metrikleri deneyleri (`src/mine_python_dataset.py`, `src/train_python_defects.py`)
 - [ ] `app.py` canlı AST sekmesi ve `quality_gate.py`'nin KC1 modeli yerine Python modeline (`models/python_flaml_model.joblib`) geçirilmesi
 - [ ] Rakam tutarsızlığının giderilmesi: `model_metadata.json` (eşik `0.2615`, F1 `0.50`) ile README/PROJE_OZETI (eşik `0.216`, F1 `0.5424`) farklı
+- [x] Zaman tabanlı (2019 → 2021) değerlendirme (`src/temporal_eval.py`)
+- [ ] LLM vs AutoML deneyinin çalıştırılması (altyapı hazır, Gemini API anahtarı gerekiyor: `src/llm_defect_eval.py`)
 - [ ] **Makale** (henüz başlanmadı): ana katkı Python veri seti + Kod vs Süreç + KC1→Python alan kayması
 - [ ] Sunum (PPTX) slaytlarının görselleştirilmesi (`docs/SUNUM_PLANI.md` ve `results/figures/` hazır)
 - [ ] Sunum sonrası teslim edilecek proje özetinin son kontrolü (`docs/PROJE_OZETI.md` hazır)
 
 ## 4. Ekip Notları ve AI Güncellemeleri
+
+### 2026-12-20 (Güncelleme 7) — MustafaGurhan20 (Zaman Tabanlı Değerlendirme + LLM vs AutoML Altyapısı)
+- **Not:** Bu dal main ile birleştirildi (main'deki yönlendirme notu çakışmasız çözüldü). PR'ı doğrudan merge edebilirsiniz.
+- **Zaman tabanlı test (`src/temporal_eval.py` → `results/python/temporal_*`, `results/figures/16_temporal_eval.png`):** Gerçek kullanım senaryosu, yani geçmişle eğitip geleceği tahmin etmek.
+  - Eğitim: 2019-01-01 snapshot'ı (etiket penceresi 2019–2021). Test: 2021-01-01 snapshot'ı (etiket penceresi 2021–2023). Eğitim etiketleri test tarihinde bittiği için sızıntı yok.
+  - Veri: `datasets/python_defects_2019.csv` (15.427 fonksiyon, %4.2 hatalı), `datasets/python_defects_2021.csv` (14 ortak proje için 17.662 fonksiyon, %3.1 hatalı). httpx ve rich 2019'da henüz yoktu.
+  - **Havuz (tüm projeler) 2019 → 2021:** Sadece LOC `0.718` ROC / `0.086` PR-AUC; LR Kod `0.737` / `0.091`; FLAML Kod `0.731` / `0.087`; **LR Kod+Süreç `0.744` / `0.110`**, FLAML Kod+Süreç `0.731` / `0.106`. Zaman tabanlı senaryoda süreç metrikleri PR-AUC'yi kod metriklerine göre yaklaşık %20 artırıyor.
+  - **Proje içi (10 proje, kendi 2019'uyla eğit → kendi 2021'inde test):** Sadece LOC `0.740`, FLAML Kod `0.724`, LR Kod `0.685`, FLAML Kod+Süreç `0.663`. Proje başına eğitim verisi az olduğu için modeller LOC'u geçemiyor. 4 projede hatalı örnek yetersizdi, atlandı.
+- **LLM vs AutoML altyapısı (`src/export_llm_sample.py`, `src/llm_defect_eval.py`, `datasets/llm_sample.jsonl`):**
+  - Karma bölmenin test kümesinden 400 fonksiyon (100 hatalı + 300 hatasız) gerçek kaynak koduyla dışa aktarıldı. Her satırda aynı fonksiyon için AutoML olasılığı ve LOC da var.
+  - Betik LLM'e kodu verip 0–100 risk istiyor. Ardından LLM, AutoML, LOC ve Ensemble (AutoML + LLM sıra ortalaması) karşılaştırılıyor; bootstrap %95 güven aralığı da hesaplanıyor. Gemini (varsayılan), Anthropic ve OpenAI destekleniyor. Anahtar ortam değişkeninden okunuyor, yarıda kalırsa kaldığı yerden devam ediyor.
+  - **Henüz çalıştırılmadı:** API anahtarı gerekiyor (Google AI Studio'dan ücretsiz Gemini anahtarı yeterli). Çalıştırma: `$env:GEMINI_API_KEY="..."; python src/llm_defect_eval.py`.
+  - Geçerlilik uyarısı: Projeler popüler olduğu için LLM bu projelerin sonraki sürümlerini ve hata düzeltmelerini eğitimde görmüş olabilir (data contamination). Makalede belirtilmeli.
+- `src/mine_python_dataset.py`'a `--out-name` parametresi eklendi. Testler 15 → **17** (LLM cevap ayrıştırma, örnek dosyası); hepsi geçiyor.
+- **Güncel makale mesajı:** Python fonksiyonlarında boyut (LOC) çok güçlü bir taban çizgisi. Statik kod metrikleri onu ancak çok az geçiyor. Süreç metrikleri, yeterli veri olduğunda (havuz ve zaman tabanlı senaryo) ek bilgi sağlıyor, ama projeler arası mutlak değer farkları nedeniyle genellenmesi zor.
 
 ### 2026-12-20 (Güncelleme 6) — MustafaGurhan20 (Özgün Katkı: Kendi Python Hata Veri Setimiz + Kod vs Süreç Metrikleri)
 - **Neden:** Hoca özgün ve uğraştırıcı bir proje istiyor; NASA KC1 + AutoML + SHAP literatürde çok yaygın. Ayrıca canlı AST sekmesi Python kodunu, C/C++ (KC1) ile eğitilmiş modelle puanlıyordu.
