@@ -27,6 +27,10 @@ Bu dosya, ekip üyelerinin yapay zeka asistanlarının yaptıklarını, aldığ�
 
 ## 4. Ekip Notları ve AI Güncellemeleri
 
+### 2026-12-20 — MustafaGurhan20 (Yönlendirme)
+- Özgün katkı (kendi Python hata veri setimiz: 16 proje, 18.655 fonksiyon + Kod vs Süreç metrikleri deneyleri) **`python-veri-seti` dalında**. Main'e henüz birleştirilmedi.
+- Tüm detaylar ve ekibe öneriler o daldaki AI_TARTISMA "Güncelleme 6"da. Lütfen PR'ı inceleyin; birleştirmeden önce özellikle iki konuda karar verelim: (1) canlı AST sekmesi Python modeline geçsin mi, (2) KC1 eşiği 0.2615 mi 0.216 mı.
+
 ### 2026-12-19 (Güncelleme 5) — MetinSerinkaya27 (Olasılık Kalibrasyonu & Uçtan Uca Çalışma Doğrulaması)
 - **Olasılık Kalibrasyonu (`src/calibration_analysis.py`):** `val_raw` üzerinde (veri sızıntısı olmadan) **Platt (Sigmoid)** ve **Isotonic** kalibrasyonları uygulandı (`results/calibration_comparison_kc1.csv`, `results/calibration_summary.json`, `results/figures/11_calibration_curve.png`):
   - **Ham (Kalibrasyonsuz):** `Brier=0.1097`, `ECE=0.0991`, `LogLoss=0.5003`, `ROC-AUC=0.8245`, `Ort. Tahmin=0.2019` (gerçek oran `0.1540`).
