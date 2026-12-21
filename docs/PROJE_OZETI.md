@@ -17,6 +17,7 @@ Yazılım geliştirme yaşam döngüsünde hataların (defects) üretim ortamın
 3. **Doğrulama Kümesinde Eşik Optimizasyonu:** Varsayılan `0.50` karar eşiği yerine yalnızca doğrulama kümesinde F1-Score'u maksimize eden eşik (`0.216`) seçilmiş ve test kümesine sabit uygulanmıştır.
 4. **Açıklanabilir Yapay Zeka (XAI) ve Canlı Uygulama:** Model kararları **SHAP** (`KernelExplainer` ve `TreeExplainer`) ile yorumlanmış; ayrıca Python kaynak kodunu doğrudan **AST (Soyut Sözdizimi Ağacı)** ile analiz edip 21 metriği otomatik çıkaran **Streamlit** web uygulaması (`app.py`) geliştirilmiştir.
 
+> **Model kapsamı:** `0.216` eşiği Raw FLAML karşılaştırma satırına aittir. Uygulamadaki KC1 tabanlı modül/CSV tahminleri SMOTE modelini ve `model_metadata.json` içindeki `0.2615` eşiğini kullanır. Python kodunun AST analizi ve CLI kalite kapısı ise Python veri setiyle eğitilmiş ayrı FLAML modelini kullanır; Python modelinin doğrulama eşiği `0.1665`'tir.
 ## 4. Deneysel Sonuçlar (Standart Test Kümesi)
 - **En Yüksek F1-Score:** `0.5481` — **FLAML AutoML (SMOTE)** (`Recall: 0.5692`, `Precision: 0.5286`, `ROC-AUC: 0.8245`).
 - **En Yüksek Recall & PR-AUC:** `Recall: 0.7385` (`%73.9` hatalı modül yakalama), `PR-AUC: 0.5742`, `F1: 0.5424` — **FLAML AutoML (Raw + Doğrulama Eşik Optimizasyonu, eşik=0.216)**.

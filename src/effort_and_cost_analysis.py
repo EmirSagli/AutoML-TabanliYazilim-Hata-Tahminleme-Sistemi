@@ -76,8 +76,27 @@ def evaluate_cost_at_thresholds(
     cost_fn: float = 10.0,
     cost_fp: float = 1.0,
 ) -> dict:
-    """Belirli FN/FP maliyet orani icin tum esikleri tarar ve en dusuk maliyetli esigi bulur."""
-    thresholds = np.linspace(0.02, 0.95, 94)
+    """FN/FP maliyet oranina gore olasi tum karar sonuclarini tarar."""
+    y_true = np.asarray(y_true)
+    y_prob = np.asarray(y_prob, dtype=float)
+    if y_true.ndim != 1 or y_prob.ndim != 1 or len(y_true) != len(y_prob):
+        raise ValueError("y_true ve y_prob ayni uzunlukta tek boyutlu diziler olmalidir.")
+    if len(y_true) == 0:
+        raise ValueError("Maliyet analizi icin en az bir ornek gereklidir.")
+    if not np.isin(y_true, [0, 1]).all():
+        raise ValueError("y_true yalnizca 0 ve 1 degerlerini icermelidir.")
+    if not np.isfinite(y_prob).all() or np.any((y_prob < 0) | (y_prob > 1)):
+        raise ValueError("y_prob sonlu ve 0 ile 1 arasinda olmalidir.")
+    if not np.isfinite(cost_fn) or not np.isfinite(cost_fp) or cost_fn < 0 or cost_fp < 0:
+        raise ValueError("FN ve FP maliyetleri sonlu, sifir veya pozitif olmalidir.")
+
+    # Esik degisiklikleri yalnizca bir olasilik degerinde yeni karar olusturur.
+    # Uc esikler tum ornekleri inceleme ve hicbirini incelememe durumlarini kapsar.
+    thresholds = np.unique(np.concatenate((
+        [0.0],
+        y_prob,
+        [np.nextafter(float(np.max(y_prob)), np.inf)],
+    )))
     costs = []
     recalls = []
     review_rates = []
@@ -108,7 +127,7 @@ def evaluate_cost_at_thresholds(
     return {
         "cost_fn": float(cost_fn),
         "cost_fp": float(cost_fp),
-        "optimal_threshold": round(best_thr, 3),
+        "optimal_threshold": best_thr,
         "optimal_cost": round(best_cost, 2),
         "recall_at_opt": round(recalls[best_idx], 4),
         "review_rate_at_opt": round(review_rates[best_idx], 4),

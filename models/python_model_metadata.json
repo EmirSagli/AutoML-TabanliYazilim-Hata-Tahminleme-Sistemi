@@ -1,0 +1,33 @@
+{
+  "dataset": "datasets/python_defects.csv",
+  "best_estimator": "extra_tree",
+  "optimal_threshold": 0.1665,
+  "test_roc_auc": 0.7443,
+  "test_pr_auc": 0.2022,
+  "test_f1": 0.2957,
+  "test_recall": 0.3735,
+  "test_precision": 0.2447,
+  "feature_cols": [
+    "loc",
+    "v(g)",
+    "ev(g)",
+    "iv(g)",
+    "n",
+    "v",
+    "l",
+    "d",
+    "i",
+    "e",
+    "b",
+    "t",
+    "lOCode",
+    "lOComment",
+    "lOBlank",
+    "locCodeAndComment",
+    "uniq_Op",
+    "uniq_Opnd",
+    "total_Op",
+    "total_Opnd",
+    "branchCount"
+  ]
+}

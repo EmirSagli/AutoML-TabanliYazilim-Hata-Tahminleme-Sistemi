@@ -1,6 +1,6 @@
 pandas
 numpy
-scikit-learn
+scikit-learn==1.10.0  # kayitli .joblib modeller bu surumle uretildi; farkli surumde yuklenemiyor
 imbalanced-learn
 matplotlib
 seaborn

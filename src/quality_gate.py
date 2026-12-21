@@ -16,6 +16,7 @@ import argparse
 import ast
 import json
 import sys
+import textwrap
 from pathlib import Path
 
 import joblib
@@ -45,7 +46,8 @@ def extract_functions_from_file(py_path: Path) -> list[dict]:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             start = max(node.lineno - 1, 0)
             end = getattr(node, "end_lineno", start + 1)
-            snippet = "\n".join(lines[start:end])
+            # Sinif metotlari girintili oldugu icin dedent edilmezse ast.parse hata verip atlaniyordu
+            snippet = textwrap.dedent("\n".join(lines[start:end]))
             funcs.append({
                 "file": str(py_path),
                 "function": node.name,
@@ -55,11 +57,21 @@ def extract_functions_from_file(py_path: Path) -> list[dict]:
     return funcs
 
 
-def scan_target(target_path: Path, max_risk: float = 0.70) -> pd.DataFrame:
-    """Verilen dosya veya klasordeki tum Python fonksiyonlarini AutoML modeliyle tarar."""
-    model = joblib.load(MODELS_DIR / "best_flaml_model.joblib")
-    with open(MODELS_DIR / "model_metadata.json", encoding="utf-8") as f:
+def scan_target(target_path: Path, max_risk: float | None = None) -> pd.DataFrame:
+    """Python veri seti modeliyle dosya veya klasordeki fonksiyonlari tarar."""
+    model_path = MODELS_DIR / "python_flaml_model.joblib"
+    meta_path = MODELS_DIR / "python_model_metadata.json"
+    if not model_path.exists() or not meta_path.exists():
+        raise FileNotFoundError(
+            "Python kalite modeli bulunamadi. Once python src/train_python_defects.py calistirin."
+        )
+    model = joblib.load(model_path)
+    with open(meta_path, encoding="utf-8") as f:
         meta = json.load(f)
+    if max_risk is None:
+        max_risk = float(meta["optimal_threshold"])
+    if not 0.0 <= max_risk <= 1.0:
+        raise ValueError("max_risk 0 ile 1 arasinda olmalidir.")
     feature_cols: list[str] = meta["feature_cols"]
 
     if target_path.is_file():
@@ -101,8 +113,8 @@ def scan_target(target_path: Path, max_risk: float = 0.70) -> pd.DataFrame:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="AutoML Yazilim Hata Tahminleme - CLI Kalite Kapisi")
-    parser.add_argument("target", nargs="?", default="src", help="Taranacak .py dosyasi veya klasor (varsayilan: src)")
-    parser.add_argument("--max-risk", type=float, default=0.70, help="Uyari/kalite kapisi risk esigi (varsayilan: 0.70)")
+    parser.add_argument("target", nargs="?", default=str(ROOT_DIR / "src"), help="Taranacak .py dosyasi veya klasor (varsayilan: proje src/ klasoru)")
+    parser.add_argument("--max-risk", type=float, default=None, help="Uyari esigi (varsayilan: Python modelinin dogrulama esigi)")
     parser.add_argument("--top", type=int, default=15, help="Gosterilecek en riskli fonksiyon sayisi")
     parser.add_argument("--fail-on-risk", action="store_true", help="Esigi asan fonksiyon varsa exit code 1 dondurur (CI icin)")
     args = parser.parse_args()
@@ -112,14 +124,23 @@ def main() -> int:
         print(f"Hata: Hedef bulunamadi: {target_path}")
         return 2
 
-    df = scan_target(target_path, max_risk=args.max_risk)
+    try:
+        df = scan_target(target_path, max_risk=args.max_risk)
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"Hata: {exc}")
+        return 2
+    effective_threshold = (
+        args.max_risk
+        if args.max_risk is not None
+        else float(json.loads((MODELS_DIR / "python_model_metadata.json").read_text(encoding="utf-8"))["optimal_threshold"])
+    )
     if df.empty:
         print("Taranacak Python fonksiyonu bulunamadi.")
         return 0
 
     risky = df[df["Durum"] == "UYARI"]
     print(f"\n=== AutoML QUALITY GATE RAPORU ({args.target}) ===")
-    print(f"Toplam fonksiyon: {len(df)} | Esik: {args.max_risk:.2f} | Esigi asan: {len(risky)}\n")
+    print(f"Toplam fonksiyon: {len(df)} | Esik: {effective_threshold:.4f} | Esigi asan: {len(risky)}\n")
     print(df[["Dosya", "Fonksiyon", "Satir", "LOC", "v(g)", "Hata_Riski", "Durum"]].head(args.top).to_string(index=False))
 
     if len(risky) > 0:

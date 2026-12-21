@@ -1,0 +1,6 @@
+A,B,ortalama_fark_AUC,A_kazandigi_proje,proje_sayisi,p_degeri
+FLAML AutoML | Kod + Surec (25),FLAML AutoML | Kod (21 metrik),-0.0091,6,16,0.12973
+FLAML AutoML | Surec (4 metrik),FLAML AutoML | Kod (21 metrik),-0.0955,1,16,9e-05
+FLAML AutoML | Kod + Surec (25),FLAML AutoML | Surec (4 metrik),0.0864,15,16,9e-05
+FLAML AutoML | Kod (21 metrik),Sadece LOC (modelsiz),-0.0073,8,16,0.63217
+FLAML AutoML | Kod + Surec (25),Sadece LOC (modelsiz),-0.0164,6,16,0.12973

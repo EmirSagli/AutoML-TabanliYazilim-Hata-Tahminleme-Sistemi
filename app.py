@@ -68,6 +68,18 @@ def load_model_and_metadata():
 
 
 @st.cache_resource
+def load_python_model_and_metadata():
+    model_path = MODELS_DIR / "python_flaml_model.joblib"
+    meta_path = MODELS_DIR / "python_model_metadata.json"
+    if not model_path.exists() or not meta_path.exists():
+        return None, None
+    model = joblib.load(model_path)
+    with open(meta_path, encoding="utf-8") as f:
+        meta = json.load(f)
+    return model, meta
+
+
+@st.cache_resource
 def load_explainer(_model):
     return shap.TreeExplainer(_model)
 
@@ -111,6 +123,7 @@ def main() -> None:
     )
 
     model, meta = load_model_and_metadata()
+    code_model, code_meta = load_python_model_and_metadata()
     if model is None or meta is None:
         st.error(
             "Egitilmis model bulunamadi (`models/best_flaml_model.joblib`). "
@@ -120,6 +133,8 @@ def main() -> None:
 
     feature_cols: list[str] = meta["feature_cols"]
     default_thr: float = float(meta["optimal_threshold"])
+    code_feature_cols: list[str] = code_meta["feature_cols"] if code_meta else []
+    code_default_thr: float = float(code_meta["optimal_threshold"]) if code_meta else 0.1665
 
     with st.sidebar:
         st.header("Model Ozeti")
@@ -140,6 +155,21 @@ def main() -> None:
             f"Onerilen dogrulama esigi: **{default_thr:.3f}**\n\n"
             "Daha yuksek Recall (daha az hata kacirmak) icin esigi dusurebilirsiniz."
         )
+        if code_model is not None:
+            code_threshold = st.slider(
+                "Python Kod Analizi Esigi",
+                min_value=0.01,
+                max_value=0.95,
+                value=round(code_default_thr, 2),
+                step=0.01,
+                help="Python veri setinde dogrulama ile secilen esik. AST tahmini ve quality gate icin kullanilir.",
+            )
+            st.caption(
+                f"Canli AST modeli: Python FLAML ({code_meta['best_estimator']}); "
+                f"dogrulama esigi: {code_default_thr:.4f}."
+            )
+        else:
+            code_threshold = code_default_thr
 
     tab0, tab1, tab2, tab3, tab4, tab5 = st.tabs([
         "🐍 Canli Kod Analizi (AST)",
@@ -152,6 +182,11 @@ def main() -> None:
 
     # ================= TAB 0: CANLI PYTHON KOD ANALIZI =================
     with tab0:
+        if code_model is None or code_meta is None:
+            st.error(
+                "Python kod modeli bulunamadi (`models/python_flaml_model.joblib`). "
+                "Canli AST analizi icin `python src/train_python_defects.py` komutunu calistirin."
+            )
         st.subheader("Python Kaynak Kodundan Otomatik Metrik Cikarimi ve Hata Riski Tahmini")
         st.write(
             "Herhangi bir Python fonksiyonunu asagiya yapistirin; sistem AST ve tokenize analiziyle "
@@ -205,10 +240,10 @@ def main() -> None:
             st.session_state["code_input"] = complex_code
 
         b1, b2, b3 = st.columns([1, 1, 1.5])
-        if b1.button("🟢 Basit Fonksiyon Yukle", use_container_width=True):
+        if b1.button("🟢 Basit Fonksiyon Yukle", width="stretch"):
             st.session_state["code_input"] = simple_code
             st.rerun()
-        if b2.button("🔴 Karmasik Fonksiyon Yukle", use_container_width=True):
+        if b2.button("🔴 Karmasik Fonksiyon Yukle", width="stretch"):
             st.session_state["code_input"] = complex_code
             st.rerun()
         uploaded_py = b3.file_uploader("Veya .py dosyasi yukle", type=["py"], label_visibility="collapsed")
@@ -222,11 +257,13 @@ def main() -> None:
             key="code_area",
         )
 
-        if code_text.strip():
+        if code_text.strip() and code_model is not None:
             try:
                 extracted = extract_kc1_metrics(code_text)
-                code_row = pd.DataFrame([[extracted[c] for c in feature_cols]], columns=feature_cols)
-                code_prob = float(model.predict_proba(code_row)[0, 1])
+                code_row = pd.DataFrame(
+                    [[extracted[c] for c in code_feature_cols]], columns=code_feature_cols
+                )
+                code_prob = float(code_model.predict_proba(code_row)[0, 1])
 
                 m1, m2, m3, m4 = st.columns(4)
                 m1.metric("LOC (Satir)", int(extracted["loc"]))
@@ -236,27 +273,27 @@ def main() -> None:
 
                 c_left, c_right = st.columns([1, 1.5])
                 with c_left:
-                    grade, advice_list = generate_refactoring_advice(extracted, code_prob, threshold)
+                    grade, advice_list = generate_refactoring_advice(extracted, code_prob, code_threshold)
                     st.metric("Tahmini Hata Riski", f"%{code_prob * 100:.1f}", delta=f"Kalite Notu: {grade}", delta_color="off")
                     st.progress(min(max(code_prob, 0.0), 1.0))
-                    if code_prob >= threshold:
-                        st.error(f"⚠️ **RISKLI KOD YAPISI** (Esik: %{threshold * 100:.0f})")
+                    if code_prob >= code_threshold:
+                        st.error(f"⚠️ **RISKLI KOD YAPISI** (Esik: %{code_threshold * 100:.0f})")
                     else:
-                        st.success(f"✅ **DUSUK RISKLI KOD YAPISI** (Esik: %{threshold * 100:.0f})")
+                        st.success(f"✅ **DUSUK RISKLI KOD YAPISI** (Esik: %{code_threshold * 100:.0f})")
 
                     st.markdown("**🛠️ Otomatik Refactoring Onerileri**")
                     for item in advice_list:
                         st.markdown(f"- {item}")
 
                 with c_right:
-                    explainer = load_explainer(model)
+                    explainer = load_explainer(code_model)
                     shap_vec = compute_single_shap(explainer, code_row)
-                    fig = render_single_shap_bar(feature_cols, shap_vec)
-                    st.pyplot(fig, use_container_width=True)
+                    fig = render_single_shap_bar(code_feature_cols, shap_vec)
+                    st.pyplot(fig, width="stretch")
                     plt.close(fig)
 
                 with st.expander("Cikarilan 21 Yazilim Metrigini Goruntule"):
-                    st.dataframe(code_row.T.rename(columns={0: "Deger"}), use_container_width=True)
+                    st.dataframe(code_row.T.rename(columns={0: "Deger"}), width="stretch")
             except SyntaxError as syn_err:
                 st.error(f"Python sozdizimi hatasi (satir {syn_err.lineno}): {syn_err.msg}")
             except Exception as exc:
@@ -271,13 +308,13 @@ def main() -> None:
             st.session_state["input_values"] = dict(presets.get("orta_risk", {c: 0.0 for c in feature_cols}))
 
         col_p1, col_p2, col_p3, _ = st.columns([1, 1, 1, 2])
-        if col_p1.button("🟢 Dusuk Riskli Ornek Yukle", use_container_width=True):
+        if col_p1.button("🟢 Dusuk Riskli Ornek Yukle", width="stretch"):
             st.session_state["input_values"] = dict(presets["dusuk_risk"])
             st.rerun()
-        if col_p2.button("🟡 Orta Riskli Ornek Yukle", use_container_width=True):
+        if col_p2.button("🟡 Orta Riskli Ornek Yukle", width="stretch"):
             st.session_state["input_values"] = dict(presets["orta_risk"])
             st.rerun()
-        if col_p3.button("🔴 Yuksek Riskli Ornek Yukle", use_container_width=True):
+        if col_p3.button("🔴 Yuksek Riskli Ornek Yukle", width="stretch"):
             st.session_state["input_values"] = dict(presets["yuksek_risk"])
             st.rerun()
 
@@ -331,7 +368,7 @@ def main() -> None:
                 explainer = load_explainer(model)
                 shap_vec = compute_single_shap(explainer, row_df)
                 fig = render_single_shap_bar(feature_cols, shap_vec)
-                st.pyplot(fig, use_container_width=True)
+                st.pyplot(fig, width="stretch")
                 plt.close(fig)
             except Exception as exc:
                 st.warning(f"SHAP grafigi hesaplanamadi: {exc}")
@@ -355,31 +392,50 @@ def main() -> None:
 
         uploaded = st.file_uploader("CSV dosyasi yukleyin", type=["csv"])
         if uploaded is not None:
-            batch_df = pd.read_csv(uploaded)
-            missing_cols = [c for c in feature_cols if c not in batch_df.columns]
-            if missing_cols:
-                st.error(f"Eksik sutunlar tespit edildi: {', '.join(missing_cols)}")
-            else:
-                X_batch = batch_df[feature_cols].fillna(0)
-                probs = model.predict_proba(X_batch)[:, 1]
-                out_df = batch_df.copy()
-                out_df["Hata_Olasiligi"] = np.round(probs, 4)
-                out_df["Tahmin"] = np.where(probs >= threshold, "Hatali (Riskli)", "Hatasiz")
-                out_df = out_df.sort_values("Hata_Olasiligi", ascending=False)
+            try:
+                batch_df = pd.read_csv(uploaded)
+            except (pd.errors.EmptyDataError, pd.errors.ParserError, UnicodeDecodeError) as exc:
+                st.error(f"CSV dosyasi okunamadi: {exc}")
+                batch_df = None
 
-                k1, k2, k3 = st.columns(3)
-                k1.metric("Toplam Modul", len(out_df))
-                risky_n = int((probs >= threshold).sum())
-                k2.metric("Riskli Modul Sayisi", risky_n)
-                k3.metric("Risk Orani", f"%{(risky_n / max(len(out_df), 1)) * 100:.1f}")
+            if batch_df is not None and batch_df.empty:
+                st.error("CSV dosyasinda tahmin edilecek satir bulunamadi.")
+            elif batch_df is not None:
+                missing_cols = [c for c in feature_cols if c not in batch_df.columns]
+                if missing_cols:
+                    st.error(f"Eksik sutunlar tespit edildi: {', '.join(missing_cols)}")
+                else:
+                    X_batch = batch_df[feature_cols].copy()
+                    invalid_cols = []
+                    for col_name in feature_cols:
+                        original = X_batch[col_name]
+                        numeric = pd.to_numeric(original, errors="coerce")
+                        if (numeric.isna() & original.notna()).any():
+                            invalid_cols.append(col_name)
+                        X_batch[col_name] = numeric
+                    if invalid_cols:
+                        st.error(f"Sayisal olmayan deger iceren sutunlar: {', '.join(invalid_cols)}")
+                    else:
+                        X_batch = X_batch.replace([np.inf, -np.inf], np.nan).fillna(0)
+                        probs = model.predict_proba(X_batch)[:, 1]
+                        out_df = batch_df.copy()
+                        out_df["Hata_Olasiligi"] = np.round(probs, 4)
+                        out_df["Tahmin"] = np.where(probs >= threshold, "Hatali (Riskli)", "Hatasiz")
+                        out_df = out_df.sort_values("Hata_Olasiligi", ascending=False)
 
-                st.dataframe(out_df, use_container_width=True, height=360)
-                st.download_button(
-                    label="📥 Tahmin Sonuclarini Indir (CSV)",
-                    data=out_df.to_csv(index=False).encode("utf-8"),
-                    file_name="hata_tahmin_sonuclari.csv",
-                    mime="text/csv",
-                )
+                        k1, k2, k3 = st.columns(3)
+                        k1.metric("Toplam Modul", len(out_df))
+                        risky_n = int((probs >= threshold).sum())
+                        k2.metric("Riskli Modul Sayisi", risky_n)
+                        k3.metric("Risk Orani", f"%{(risky_n / len(out_df)) * 100:.1f}")
+
+                        st.dataframe(out_df, width="stretch", height=360)
+                        st.download_button(
+                            label="Tahmin Sonuclarini Indir (CSV)",
+                            data=out_df.to_csv(index=False).encode("utf-8"),
+                            file_name="hata_tahmin_sonuclari.csv",
+                            mime="text/csv",
+                        )
 
     # ================= TAB 3: AUTOML KARSILASTIRMASI =================
     with tab3:
@@ -387,7 +443,7 @@ def main() -> None:
         comp_path = RESULTS_DIR / "automl_comparison_kc1.csv"
         if comp_path.exists():
             comp_df = pd.read_csv(comp_path)
-            st.dataframe(comp_df, use_container_width=True, hide_index=True)
+            st.dataframe(comp_df, width="stretch", hide_index=True)
 
         c1, c2 = st.columns(2)
         if (FIGURES_DIR / "04_model_comparison.png").exists():
@@ -402,7 +458,7 @@ def main() -> None:
                 "NASA KC1 veri setindeki tekrarlanan (duplicate) satirlar temizlendiginde ve dogrulama yalnizca "
                 "gercek veri (val_raw) uzerinde yapildiginda elde edilen gercekci genelleme skorlari:"
             )
-            st.dataframe(pd.read_csv(clean_path), use_container_width=True, hide_index=True)
+            st.dataframe(pd.read_csv(clean_path), width="stretch", hide_index=True)
 
         if (FIGURES_DIR / "06_confusion_matrix_best.png").exists():
             st.image(str(FIGURES_DIR / "06_confusion_matrix_best.png"), width=420)
@@ -415,7 +471,7 @@ def main() -> None:
                 "NASA KC1'de egitilen modelin hic yeniden egitilmeden (zero-shot) diger NASA yazilim "
                 "projelerindeki (JM1, CM1, KC2) hata tahminleme performansi:"
             )
-            st.dataframe(pd.read_csv(cp_path), use_container_width=True, hide_index=True)
+            st.dataframe(pd.read_csv(cp_path), width="stretch", hide_index=True)
             if (FIGURES_DIR / "08_cross_project_eval.png").exists():
                 st.image(str(FIGURES_DIR / "08_cross_project_eval.png"), width=760)
 
@@ -475,7 +531,7 @@ def main() -> None:
             ax_cost.set_title(f"Maliyet Egrisi (FN={cost_fn:.0f}, FP={cost_fp:.1f})")
             ax_cost.legend(fontsize=8.5)
             plt.tight_layout()
-            st.pyplot(fig_cost, use_container_width=True)
+            st.pyplot(fig_cost, width="stretch")
             plt.close(fig_cost)
 
         cal_path = RESULTS_DIR / "calibration_comparison_kc1.csv"
@@ -494,7 +550,7 @@ def main() -> None:
                 c1.metric("En Iyi Yontem", cal_sum["best_method"])
                 c2.metric("En Iyi Brier Score", f"{cal_sum['best_brier_score']:.4f}", delta=f"Ham: {cal_sum['raw_brier_score']:.4f}", delta_color="off")
                 c3.metric("Brier Iyilesmesi", f"%{cal_sum['brier_improvement_pct']:.1f}")
-            st.dataframe(pd.read_csv(cal_path), use_container_width=True, hide_index=True)
+            st.dataframe(pd.read_csv(cal_path), width="stretch", hide_index=True)
             if (FIGURES_DIR / "11_calibration_curve.png").exists():
                 st.image(str(FIGURES_DIR / "11_calibration_curve.png"), width=820)
 
