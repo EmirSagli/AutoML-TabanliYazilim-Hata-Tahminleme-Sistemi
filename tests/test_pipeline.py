@@ -227,6 +227,16 @@ class TestLLMComparison(unittest.TestCase):
         for r in rows[:20]:
             self.assertTrue(r["code"].lstrip().startswith(("def ", "async def ")))
 
+    def test_llm_deney_sonuclari(self):
+        import py_compile
+
+        py_compile.compile(str(ROOT_DIR / "src" / "llm_local_eval.py"), doraise=True)
+        pred = ROOT_DIR / "results" / "llm" / "predictions_local_qwen2.5-coder-7b-instruct.jsonl"
+        preds = [json.loads(l) for l in pred.read_text(encoding="utf-8").splitlines() if l.strip()]
+        sample_ids = {json.loads(l)["id"] for l in (ROOT_DIR / "datasets" / "llm_sample.jsonl").read_text(encoding="utf-8").splitlines()}
+        self.assertEqual({p["id"] for p in preds}, sample_ids)
+        self.assertTrue(all(0 <= p["risk"] <= 100 for p in preds))
+
 
 if __name__ == "__main__":
     unittest.main()
