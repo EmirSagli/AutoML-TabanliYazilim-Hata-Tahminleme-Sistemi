@@ -69,6 +69,7 @@ Bu proje, yazılım mühendisliği kod metriklerinden (McCabe ve Halstead metrik
 
 > **Metodoloji Notu:** H2O AutoML yeni sürümlerinde lisans hatası (`H2O LICENSE ERROR`) verdiği için açık kaynaklı **Microsoft FLAML** kullanılmıştır. FLAML eğitiminde veri sızıntısını önlemek için SMOTE yalnızca eğitim alt kümesine uygulanmış, doğrulama ve eşik seçimi gerçek dağılımlı `val_raw` kümesi üzerinde yapılmıştır (`val_auc=0.8557` vs `test_auc=0.8245`).
 
+> **Canli Python kod analizi ve esiklerin anlami:** AST sekmesi ile CLI quality gate, Python projelerinden uretilen veriyle egitilmis `python_flaml_model.joblib` modelini kullanir. Notlarda raporlanan KC1 modelinin Python fonksiyonlarinin `%67.5`'ini hatali isaretlemesi (gercek oran `%6.7`) nedeniyle bu iki Python odakli ozellik Python modeline gecirilmistir. Tekil modul/CSV ve NASA deneyleri KC1 modelini kullanmaya devam eder. Tablodaki `0.216` degeri Raw modelin F1-optimal esigidir; Streamlit'te kullanilan SMOTE modelinin esigi `model_metadata.json` icindeki `0.2615` degeridir. Iki esik farkli egitim setleri ve modeller icin hesaplanmistir.
 ## Kendi Python Hata Veri Setimiz (Özgün Katkı)
 
 NASA KC1 C/C++ projelerinden üretilmiş, eski ve %42.5'i tekrarlı bir veri setidir. Uygulamadaki canlı AST sekmesi ise **Python** kodunu analiz eder. Bu yüzden GitHub'daki **16 gerçek açık kaynak Python projesinin** (requests, flask, click, jinja, werkzeug, httpx, black, rich, pytest, pip, scrapy, aiohttp, tornado, marshmallow, attrs, sqlalchemy) commit geçmişinden kendi veri setimizi ürettik (`src/mine_python_dataset.py`):

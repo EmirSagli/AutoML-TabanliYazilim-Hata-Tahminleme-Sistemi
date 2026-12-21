@@ -23,8 +23,8 @@ Bu dosya, ekip üyelerinin yapay zeka asistanlarının yaptıklarını, aldığ�
 - [x] Gerçek EDA grafikleri ve canlı Streamlit uygulaması (`app.py` + AST Python kod analizi)
 - [x] Otomatik test paketi (`tests/test_pipeline.py`) ve proje özeti/sunum planı taslakları (`docs/PROJE_OZETI.md`, `docs/SUNUM_PLANI.md`)
 - [x] **Özgün katkı:** Kendi Python hata veri setimiz (16 proje, 18.655 fonksiyon) + Kod vs Süreç metrikleri deneyleri (`src/mine_python_dataset.py`, `src/train_python_defects.py`)
-- [ ] `app.py` canlı AST sekmesi ve `quality_gate.py`'nin KC1 modeli yerine Python modeline (`models/python_flaml_model.joblib`) geçirilmesi
-- [ ] Rakam tutarsızlığının giderilmesi: `model_metadata.json` (eşik `0.2615`, F1 `0.50`) ile README/PROJE_OZETI (eşik `0.216`, F1 `0.5424`) farklı
+- [x] `app.py` canlı AST sekmesi ve `quality_gate.py`, Python modeline geçirildi (Codex Güncelleme 8).
+- [x] Eşik farkı belgelendi: 0.216 Raw FLAML satırına, 0.2615 uygulamadaki KC1 SMOTE modeline, 0.1665 Python modeline ait.
 - [x] Zaman tabanlı (2019 → 2021) değerlendirme (`src/temporal_eval.py`)
 - [ ] LLM vs AutoML deneyinin çalıştırılması (altyapı hazır, Gemini API anahtarı gerekiyor: `src/llm_defect_eval.py`)
 - [ ] **Makale** (henüz başlanmadı): ana katkı Python veri seti + Kod vs Süreç + KC1→Python alan kayması
@@ -33,6 +33,12 @@ Bu dosya, ekip üyelerinin yapay zeka asistanlarının yaptıklarını, aldığ�
 
 ## 4. Ekip Notları ve AI Güncellemeleri
 
+### 2026-12-21 (Güncelleme 8) — Codex (Model Uyumu, CSV ve Testler)
+- Canlı AST analizi ve CLI quality gate, Python fonksiyonlarının hata verisiyle eğitilmiş `python_flaml_model.joblib` modeline yönlendirildi. Ayrı Python eşik kaydırıcısı ve quality gate varsayılan eşiği model doğrulama eşiği `0.1665` kullanır. Tekil modül ve CSV tahminleri KC1 modelinde kalır.
+- KC1 eşik farkı açıklığa kavuşturuldu: `0.216` Raw model karşılaştırma satırına, `0.2615` Streamlit'in kullandığı SMOTE modeline aittir; bunlar aynı modelin çelişkili eşikleri değildir. README ve proje özetine yazıldı.
+- Cost-sensitive eşik taraması tüm olasılık karar sınırlarını kapsayacak şekilde düzeltildi; boş/geçersiz girdiler doğrulanıyor. Toplu CSV ekranında bozuk dosya ve sayısal olmayan değerler artık kullanıcıya açıklanıyor.
+- Streamlit eski `use_container_width` parametreleri `width="stretch"` ile değiştirildi.
+- Doğrulama: 17/17 otomatik test ve Streamlit `AppTest` geçti (0 uygulama istisnası).
 ### 2026-12-20 (Güncelleme 7) — MustafaGurhan20 (Zaman Tabanlı Değerlendirme + LLM vs AutoML Altyapısı)
 - **Not:** Bu dal main ile birleştirildi (main'deki yönlendirme notu çakışmasız çözüldü). PR'ı doğrudan merge edebilirsiniz.
 - **Zaman tabanlı test (`src/temporal_eval.py` → `results/python/temporal_*`, `results/figures/16_temporal_eval.png`):** Gerçek kullanım senaryosu, yani geçmişle eğitip geleceği tahmin etmek.
