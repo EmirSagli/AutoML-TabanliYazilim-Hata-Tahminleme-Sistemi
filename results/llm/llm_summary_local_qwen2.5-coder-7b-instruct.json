@@ -1,0 +1,49 @@
+{
+  "provider": "local",
+  "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "run": "Kaggle GPU T4 x2, fp16, greedy (temperature 0), src/llm_local_eval.py",
+  "results": [
+    {
+      "Yontem": "Sadece LOC (modelsiz)",
+      "N": 400,
+      "Hatali": 100,
+      "ROC-AUC": 0.7298,
+      "PR-AUC": 0.4794
+    },
+    {
+      "Yontem": "AutoML (FLAML, 21 kod metrigi)",
+      "N": 400,
+      "Hatali": 100,
+      "ROC-AUC": 0.7266,
+      "PR-AUC": 0.4583
+    },
+    {
+      "Yontem": "LLM (local/qwen2.5-coder-7b-instruct)",
+      "N": 400,
+      "Hatali": 100,
+      "ROC-AUC": 0.5187,
+      "PR-AUC": 0.2582
+    },
+    {
+      "Yontem": "Ensemble (AutoML + LLM)",
+      "N": 400,
+      "Hatali": 100,
+      "ROC-AUC": 0.6924,
+      "PR-AUC": 0.3912
+    }
+  ],
+  "auc_diff_ci_llm_minus_automl": [
+    -0.2787,
+    -0.1325
+  ],
+  "n_unparsed": 0,
+  "risk_distribution": {
+    "5": 37,
+    "20": 311,
+    "30": 42,
+    "40": 1,
+    "50": 5,
+    "75": 1,
+    "85": 3
+  }
+}

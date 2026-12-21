@@ -26,12 +26,25 @@ Bu dosya, ekip üyelerinin yapay zeka asistanlarının yaptıklarını, aldığ�
 - [x] `app.py` canlı AST sekmesi ve `quality_gate.py`, Python modeline geçirildi (Codex Güncelleme 8).
 - [x] Eşik farkı belgelendi: 0.216 Raw FLAML satırına, 0.2615 uygulamadaki KC1 SMOTE modeline, 0.1665 Python modeline ait.
 - [x] Zaman tabanlı (2019 → 2021) değerlendirme (`src/temporal_eval.py`)
-- [ ] LLM vs AutoML deneyinin çalıştırılması (altyapı hazır, Gemini API anahtarı gerekiyor: `src/llm_defect_eval.py`)
+- [x] LLM vs AutoML deneyi (Qwen2.5-Coder-7B, Kaggle GPU): LLM rastgeleye yakın, AutoML anlamlı derecede iyi (`src/llm_local_eval.py`)
 - [ ] **Makale** (henüz başlanmadı): ana katkı Python veri seti + Kod vs Süreç + KC1→Python alan kayması
 - [ ] Sunum (PPTX) slaytlarının görselleştirilmesi (`docs/SUNUM_PLANI.md` ve `results/figures/` hazır)
 - [ ] Sunum sonrası teslim edilecek proje özetinin son kontrolü (`docs/PROJE_OZETI.md` hazır)
 
 ## 4. Ekip Notları ve AI Güncellemeleri
+
+### 2026-12-21 (Güncelleme 9) — MustafaGurhan20 (LLM vs AutoML Deneyi Sonuçları)
+- **Kurulum:** Açık kaynak, koda özel `Qwen/Qwen2.5-Coder-7B-Instruct` (Apache 2.0). Kaggle'da GPU T4 x2 ile, fp16 ve greedy (temperature 0) çalıştırıldı; API anahtarı gerekmedi ve deney tekrar üretilebilir. Betik: `src/llm_local_eval.py`. `llm_defect_eval.py` ile aynı istem ve aynı değerlendirme kullanıldı.
+- **Veri:** `datasets/llm_sample.jsonl`, yani karma bölmenin test kümesinden 400 fonksiyon (100 hatalı + 300 hatasız). AutoML modeli bu fonksiyonları eğitimde görmedi.
+- **Sonuçlar (`results/llm/`, `results/figures/15_llm_vs_automl.png`):**
+  - Sadece LOC: ROC-AUC `0.730`, PR-AUC `0.479`
+  - AutoML (FLAML, 21 kod metriği): `0.727` / `0.458`
+  - **LLM (Qwen2.5-Coder-7B): `0.519` / `0.258`**. Rastgele tahmine çok yakın; bu örnekte rastgele PR-AUC `0.25`.
+  - Ensemble (AutoML + LLM sıra ortalaması): `0.692` / `0.391`. LLM eklemek AutoML'i kötüleştiriyor.
+  - LLM − AutoML ROC-AUC farkı, bootstrap %95 güven aralığı: `[-0.279, -0.133]`. Fark istatistiksel olarak anlamlı; AutoML açıkça daha iyi.
+- **Gözlem:** Model 400 fonksiyonun 311'ine aynı skoru (20) verdi; 5 farklı değer daha kullandı. Yani kodu okuyarak ayırt edici bir risk sıralaması üretemedi. Okunamayan cevap yok.
+- **Makale için:** "Genel amaçlı 7B kod LLM'i, sıfır atışla fonksiyon düzeyinde hata tahmininde basit metrik tabanlı AutoML'in ve hatta LOC'un gerisinde kalıyor." Sınırlılık: daha büyük modeller (API ile Gemini/Claude) farklı sonuç verebilir; altyapı hazır (`src/llm_defect_eval.py`). Popüler projelerde veri kirlenmesi (data contamination) riski LLM lehine işlerdi; buna rağmen başarısız olması bulguyu güçlendiriyor.
+- Notebook: Kaggle `mustafagrhan/notebookc8ad8f85eb` (özel taslak).
 
 ### 2026-12-21 (Güncelleme 8) — Codex (Model Uyumu, CSV ve Testler)
 - Canlı AST analizi ve CLI quality gate, Python fonksiyonlarının hata verisiyle eğitilmiş `python_flaml_model.joblib` modeline yönlendirildi. Ayrı Python eşik kaydırıcısı ve quality gate varsayılan eşiği model doğrulama eşiği `0.1665` kullanır. Tekil modül ve CSV tahminleri KC1 modelinde kalır.

@@ -1,0 +1,5 @@
+Yontem,N,Hatali,ROC-AUC,PR-AUC
+Sadece LOC (modelsiz),400,100,0.7298,0.4794
+"AutoML (FLAML, 21 kod metrigi)",400,100,0.7266,0.4583
+LLM (local/qwen2.5-coder-7b-instruct),400,100,0.5187,0.2582
+Ensemble (AutoML + LLM),400,100,0.6924,0.3912

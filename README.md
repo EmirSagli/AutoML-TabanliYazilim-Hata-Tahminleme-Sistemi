@@ -19,9 +19,10 @@ Bu proje, yazılım mühendisliği kod metriklerinden (McCabe ve Halstead metrik
 │   ├── train_python_defects.py         # Python veri setinde AutoML: Kod vs Süreç metrikleri, LOPO, KC1→Python
 │   ├── temporal_eval.py                # Zaman tabanlı test: 2019 verisiyle eğit → 2021 hatalarını tahmin et
 │   ├── export_llm_sample.py            # LLM deneyi için 400 fonksiyonun kaynak kodunu dışa aktarır
-│   └── llm_defect_eval.py              # LLM (Gemini/Claude/GPT) vs AutoML karşılaştırması
+│   ├── llm_defect_eval.py              # LLM (Gemini/Claude/GPT, API) vs AutoML karşılaştırması
+│   └── llm_local_eval.py               # Açık kaynak LLM (Qwen2.5-Coder-7B) ile GPU üzerinde aynı deney (Kaggle)
 ├── tests/
-│   └── test_pipeline.py                # Otomatik birim ve entegrasyon testleri (17 test)
+│   └── test_pipeline.py                # Otomatik birim ve entegrasyon testleri (18 test)
 ├── docs/
 │   ├── PROJE_OZETI.md                  # Teslime hazır akademik proje özeti
 │   └── SUNUM_PLANI.md                  # 11 slaytlık PPTX sunum planı
@@ -88,7 +89,7 @@ NASA KC1 C/C++ projelerinden üretilmiş, eski ve %42.5'i tekrarlı bir veri set
 
 | **Zaman tabanlı, havuz (2019 → 2021)** | Sadece LOC `0.718` / `0.086`; LR Kod `0.737` / `0.091`; LR Kod+Süreç `0.744` / `0.110` (ROC / PR-AUC) |
 | **Zaman tabanlı, proje içi (10 proje)** | Sadece LOC `0.740`, FLAML Kod `0.724`, FLAML Kod+Süreç `0.663` ROC-AUC |
-| **LLM vs AutoML (400 fonksiyon)** | Altyapı hazır, API anahtarıyla çalıştırılacak (`src/llm_defect_eval.py`) |
+| **LLM vs AutoML (400 fonksiyon, Qwen2.5-Coder-7B)** | LLM `0.519` ROC / `0.258` PR-AUC (rastgeleye yakın); AutoML `0.727` / `0.458`; Sadece LOC `0.730` / `0.479`; AutoML − LLM farkı anlamlı (bootstrap %95 GA: LLM−AutoML `[-0.279, -0.133]`) |
 
 **Yorum:** Python fonksiyonlarında 21 statik metrik, büyük ölçüde *boyut* (LOC) bilgisini taşımaktadır. Süreç metrikleri aynı projeler içinde katkı sağlarken, mutlak değerleri projenin aktivite düzeyine bağlı olduğu için projeler arasında genellenmemektedir.
 
@@ -97,7 +98,9 @@ python src/mine_python_dataset.py      # veri setini yeniden üretir (~30 dk, re
 python src/train_python_defects.py     # deneyler (~20 dk) -> results/python/, results/figures/12-14
 python src/temporal_eval.py            # zaman tabanlı test (~5 dk) -> results/figures/16_temporal_eval.png
 
-# LLM karşılaştırması (Google AI Studio'dan ücretsiz Gemini API anahtarı ile)
+# LLM karşılaştırması - açık kaynak model, GPU'da (Kaggle T4 x2, ~7 dk):
+python src/llm_local_eval.py
+# veya API ile (Google AI Studio'dan ücretsiz Gemini API anahtarı)
 $env:GEMINI_API_KEY = "..."            # Windows PowerShell
 python src/llm_defect_eval.py --limit 20   # önce 20 fonksiyonla dene
 python src/llm_defect_eval.py              # 400 fonksiyon (~30-40 dk, kaldığı yerden devam eder)
