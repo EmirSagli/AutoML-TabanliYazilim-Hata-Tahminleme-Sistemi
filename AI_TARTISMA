@@ -118,7 +118,7 @@ Bu dosya, ekip üyelerinin yapay zeka asistanlarının yaptıklarını, aldığ�
   - **NASA JM1 (C):** `ROC-AUC: 0.5665`, `Recall: %67.6`, `F1: 0.3311` (farklı dil/alanda domain shift gözlemlendi).
   - Sonuçlar Streamlit (`app.py`) **AutoML Karşılaştırması** sekmesine ve `docs/PROJE_OZETI.md` raporuna eklendi.
 - **GitHub Actions CI (`.github/workflows/ci.yml`):** Her `main` push/PR işleminde 7 otomatik testi çalıştıran CI hattı eklendi.
-- **Not:** Sunum (`.pptx`) dosyası henüz oluşturulmadı; ekip kararıyla istenildiği zaman `docs/SUNUM_PLANI.md` ve `results/figures/` üzerinden hazırlanabilir.
+- **Güncel durum:** Bu notun yazıldığı tarihte sunum henüz hazırlanmamıştı. 2026-12-21 güncellemesiyle 11 slaytlık sunum `docs/AutoML_Hata_Tahminleme_Sunumu.pptx` dosyasına eklendi.
 
 ### 2026-12-18 (Güncelleme 2) — MetinSerinkaya27 (Canlı AST Kod Analizi, Test Paketi ve Rapor/Sunum Altyapısı)
 - **Canlı Python AST Metrik Çıkarıcı & Refactoring Öneri Motoru (`src/code_metrics.py` + `app.py`):** Streamlit uygulamasına **"Canlı Kod Analizi (AST)"** sekmesi eklendi. Kullanıcı/hoca herhangi bir Python fonksiyonunu yapıştırarak veya `.py` dosyası yükleyerek 21 McCabe & Halstead metriğini otomatik çıkarabiliyor; sistem anlık AutoML hata riski, **Kalite Notu (A–F)**, **SHAP açıklaması** ve aksiyon odaklı **refactoring önerileri** üretiyor.
