@@ -1,0 +1,5 @@
+# Optional GPU/CPU environment for src/llm_local_eval.py
+-r requirements.txt
+torch>=2.2
+transformers>=4.45,<5
+accelerate>=0.26,<2

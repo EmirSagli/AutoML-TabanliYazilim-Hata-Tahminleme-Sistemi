@@ -1,0 +1,25 @@
+{
+  "protocol": "leave one project out, balanced logistic regression",
+  "normalization": "within-project percentile rank, including unlabeled test features",
+  "n_projects": 16,
+  "mean_metrics": {
+    "LOC": {
+      "roc_auc": 0.745941,
+      "pr_auc": 0.243873
+    },
+    "code": {
+      "roc_auc": 0.741443,
+      "pr_auc": 0.246469
+    },
+    "code_ranked_process": {
+      "roc_auc": 0.742643,
+      "pr_auc": 0.238367
+    },
+    "code_raw_process": {
+      "roc_auc": 0.74036,
+      "pr_auc": 0.227802
+    }
+  },
+  "ranked_minus_raw_mean_roc_auc": 0.002283,
+  "paired_wilcoxon_two_sided_p": 0.9095609385561121
+}

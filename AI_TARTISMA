@@ -27,11 +27,20 @@ Bu dosya, ekip üyelerinin yapay zeka asistanlarının yaptıklarını, aldığ�
 - [x] Eşik farkı belgelendi: 0.216 Raw FLAML satırına, 0.2615 uygulamadaki KC1 SMOTE modeline, 0.1665 Python modeline ait.
 - [x] Zaman tabanlı (2019 → 2021) değerlendirme (`src/temporal_eval.py`)
 - [x] LLM vs AutoML deneyi (Qwen2.5-Coder-7B, Kaggle GPU): LLM rastgeleye yakın, AutoML anlamlı derecede iyi (`src/llm_local_eval.py`)
-- [ ] **Makale** (henüz başlanmadı): ana katkı Python veri seti + Kod vs Süreç + KC1→Python alan kayması
-- [ ] Sunum (PPTX) slaytlarının görselleştirilmesi (`docs/SUNUM_PLANI.md` ve `results/figures/` hazır)
-- [ ] Sunum sonrası teslim edilecek proje özetinin son kontrolü (`docs/PROJE_OZETI.md` hazır)
+- [x] Makale hazırlandı (`docs/MAKALE.md`).
+- [x] Sunum ve demo akışı hazırlandı (`docs/AutoML_Hata_Tahminleme_Sunumu.pptx`, `docs/SUNUM_PLANI.md`).
+- [x] Proje özeti güncel sonuçlarla kontrol edildi (`docs/PROJE_OZETI.md`).
 
 ## 4. Ekip Notları ve AI Güncellemeleri
+
+### 2026-12-21 — Codex (Teslim belgeleri ve süreç normalizasyonu)
+- [x] Proje özeti Python, zaman tabanlı değerlendirme ve Qwen sonuçlarıyla güncellendi.
+- [x] Makale, kaynakça ve sınırlılıklarıyla `docs/MAKALE.md` dosyasına eklendi.
+- [x] 11 slaytlık PowerPoint ve güncel sunum akışı `docs/` altına eklendi.
+- [x] Yerel Qwen kurulumu için isteğe bağlı bağımlılıklar belgelendi.
+- [x] Proje içi süreç sıralaması 16 proje üzerinde değerlendirildi. Ham sürece göre ortalama ROC-AUC farkı 0.002283 ve eşleştirilmiş Wilcoxon p değeri 0.909561 oldu. Sıralama hedef projenin etiketsiz özelliklerini kullanır.
+- [x] `main` üzerindeki mevcut [CI çalışması](https://github.com/EmirSagli/AutoML-TabanliYazilim-Hata-Tahminleme-Sistemi/actions/runs/50760189723) başarılıydı. Bu güncellemenin CI sonucu push sonrasında ayrıca izlenmelidir.
+- [x] Yerelde 19 otomatik test geçti. CI ile aynı kalite kapısı 77 fonksiyonu taradı ve eşik aşımı bulmadı. PowerPoint dosyasının yapısı ve 11 slaydın görüntüsü kontrol edildi.
 
 ### 2026-12-21 (Güncelleme 9) — MustafaGurhan20 (LLM vs AutoML Deneyi Sonuçları)
 - **Kurulum:** Açık kaynak, koda özel `Qwen/Qwen2.5-Coder-7B-Instruct` (Apache 2.0). Kaggle'da GPU T4 x2 ile, fp16 ve greedy (temperature 0) çalıştırıldı; API anahtarı gerekmedi ve deney tekrar üretilebilir. Betik: `src/llm_local_eval.py`. `llm_defect_eval.py` ile aynı istem ve aynı değerlendirme kullanıldı.

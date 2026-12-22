@@ -22,7 +22,7 @@ Bu proje, yazılım mühendisliği kod metriklerinden (McCabe ve Halstead metrik
 │   ├── llm_defect_eval.py              # LLM (Gemini/Claude/GPT, API) vs AutoML karşılaştırması
 │   └── llm_local_eval.py               # Açık kaynak LLM (Qwen2.5-Coder-7B) ile GPU üzerinde aynı deney (Kaggle)
 ├── tests/
-│   └── test_pipeline.py                # Otomatik birim ve entegrasyon testleri (18 test)
+│   └── test_pipeline.py                # Otomatik birim ve entegrasyon testleri
 ├── docs/
 │   ├── PROJE_OZETI.md                  # Teslime hazır akademik proje özeti
 │   └── SUNUM_PLANI.md                  # 11 slaytlık PPTX sunum planı
@@ -105,6 +105,23 @@ $env:GEMINI_API_KEY = "..."            # Windows PowerShell
 python src/llm_defect_eval.py --limit 20   # önce 20 fonksiyonla dene
 python src/llm_defect_eval.py              # 400 fonksiyon (~30-40 dk, kaldığı yerden devam eder)
 ```
+
+## Ek deneyler ve teslim dosyaları
+
+- [Proje özeti](docs/PROJE_OZETI.md), [makale](docs/MAKALE.md) ve [PowerPoint sunumu](docs/AutoML_Hata_Tahminleme_Sunumu.pptx)
+- [Sunum akışı](docs/SUNUM_PLANI.md)
+- Proje içi süreç sıralaması deneyini çalıştırmak için `python -m src.process_normalization_eval` komutunu kullanın. Sonuçlar `results/python/process_normalization_*` dosyalarına yazılır. Hedef projenin etiketsiz özellik dağılımı sıralamada kullanılır.
+
+### Yerel Qwen deneyi
+
+Qwen deneyi API anahtarı gerektirmez. GPU ve uygun PyTorch kurulumu gerekir. Donanıma uygun PyTorch kurulumunu [resmî yönergeden](https://pytorch.org/get-started/locally/) seçin. Ardından isteğe bağlı bağımlılıkları kurup deneyi başlatın.
+
+```bash
+pip install -r requirements-llm-local.txt
+python src/llm_local_eval.py
+```
+
+Varsayılan model 7B parametrelidir ve model ağırlıklarını indirir. Bellek yetersizse `--batch-size` değerini düşürün. Tahminler dosyaya eklenerek devam ettirilir. GPU kurulumu ve model indirme için gerekli kaynaklar donanıma göre değişir.
 
 ## Kurulum ve Çalıştırma
 

@@ -1,5 +1,23 @@
 # Proje Özeti: AutoML Tabanlı Yazılım Hata Tahminleme Sistemi
 
+## Güncel özet
+
+Sistem, inceleme için riskli fonksiyonları sıralamayı amaçlar. NASA KC1 temel karşılaştırması yanında 16 Python projesinden üretilen 18.655 fonksiyonla karma, proje dışı ve zaman tabanlı değerlendirme yapıldı. Python etiketleri sonraki dört yılda düzeltme commit’lerinde değişen fonksiyonlara dayanır. Etiketler doğrulanmış hata kayıtlarının yerine kullanılan yaklaşık bir ölçüdür.
+
+| Deney | Sonuç |
+| --- | --- |
+| Karma bölme, FLAML kod | ROC-AUC 0,7443, PR-AUC 0,2022 |
+| Karma bölme, FLAML kod ve süreç | ROC-AUC 0,7614, PR-AUC 0,2632 |
+| Proje dışı, LOC ve FLAML kod | Ortalama ROC-AUC sırasıyla 0,7459 ve 0,739 |
+| Zaman, 2019 ile eğitim ve 2021 ile havuz testi | LR kod ve süreç ROC-AUC 0,7438, PR-AUC 0,1097 |
+| Qwen, seçilmiş 400 fonksiyon | ROC-AUC 0,5187, PR-AUC 0,2582 |
+
+Süreç metriklerini proje içinde yüzdelik sıraya dönüştüren ek deneyde, ham süreç özelliklerine göre ortalama ROC-AUC farkı 0,0023 oldu. Eşleştirilmiş Wilcoxon p değeri 0,910 idi. Dönüşüm hedef projenin etiketsiz özellik dağılımını kullanır. Bu nedenle hedef projenin toplu verisine erişim gerektirir. Ayrıntılar [deney özetinde](../results/python/process_normalization_summary.json) bulunur.
+
+Qwen örneği 100 pozitif ve 300 negatif fonksiyon içerir. PR-AUC, bu seçilmiş sınıf oranından etkilenir. Sonuç tek model ve istem için geçerlidir. Karma bölmede benzer fonksiyonlar farklı kümelere düşebilir.
+
+Akademik metin [makalede](MAKALE.md), sunum [PowerPoint dosyasında](AutoML_Hata_Tahminleme_Sunumu.pptx) ve demo akışı [sunum planında](SUNUM_PLANI.md) yer alır.
+
 ## 1. Amaç ve Problem Tanımı
 Yazılım geliştirme yaşam döngüsünde hataların (defects) üretim ortamına geçmeden önce tespit edilmesi, test maliyetlerini ciddi ölçüde azaltır. Ancak yazılım hata veri setleri iki temel zorluk barındırır: (1) **sınıf dengesizliği** (hatalı modüllerin azınlıkta olması) ve (2) **doğru model/hiperparametre seçiminin** manuel olarak zaman alıcı olması. Bu projede, **Konu 3 (AutoML)** ve **Konu 4 (Yazılım Kalite ve Hata Tahminleme)** birleştirilerek, statik kod metriklerinden hatalı yazılım modüllerini otomatik ve açıklanabilir biçimde tahmin eden uçtan uca bir sistem geliştirilmiştir.
 

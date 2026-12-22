@@ -238,5 +238,21 @@ class TestLLMComparison(unittest.TestCase):
         self.assertTrue(all(0 <= p["risk"] <= 100 for p in preds))
 
 
+class TestProcessNormalization(unittest.TestCase):
+    def test_proje_ici_siralar_etiketlerden_bagimsiz(self):
+        from src.process_normalization_eval import project_percentiles
+        from src.train_python_defects import PROCESS_COLS
+
+        frame = pd.DataFrame({
+            "project": ["a", "a", "a", "b", "b"],
+            "defects": [0, 1, 0, 1, 0],
+            **{col: [1, 3, 3, 20, 10] for col in PROCESS_COLS},
+        })
+        ranks = project_percentiles(frame)
+        np.testing.assert_allclose(ranks[PROCESS_COLS[0]], [1 / 3, 5 / 6, 5 / 6, 1, 0.5])
+        frame["defects"] = 1 - frame["defects"]
+        pd.testing.assert_frame_equal(ranks, project_percentiles(frame))
+
+
 if __name__ == "__main__":
     unittest.main()
